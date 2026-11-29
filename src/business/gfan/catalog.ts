@@ -139,6 +139,7 @@ export const SERIES: Series[] = [
       'Exhaust fan industri dari baja, dilengkapi shutter.',
       '6 pilihan ukuran, 8 inci sampai 18 inci.',
       'Air delivery 840–5700 m³/h, daya 32–230 W, 220/380 V 50 Hz, kebisingan 50–64 dB.',
+      'Versi shutter hanya sampai 18 inci (GFAF-45AB). Ukuran 20 inci dan 24 inci hanya ada tanpa shutter (GFAF-50A, GFAF-60A); tidak ada GFAF-50AB atau GFAF-60AB.',
     ],
     tables: [
       {

@@ -73,7 +73,9 @@ export function systemPrompt(extraLessons: readonly Lesson[] = []): string {
   const priced = biz.products.some((p) => p.price || p.stock);
   const priceRule = priced
     ? ' Pengecualian: harga dan stok yang TERTULIS di DAFTAR PRODUK boleh kamu sebutkan, persis seperti tertulis; kalau kolomnya "-", kamu tidak tahu.' +
-      (biz.forbidPrices ? ' Jangan menyebut harga selain yang tertulis di sana.' : '')
+      (biz.forbidPrices
+        ? ' Nominal lain yang TERTULIS di catatan atau PANDUAN REKOMENDASI (mis. biaya survei) juga boleh, persis seperti tertulis. Jangan menyebut nominal selain itu.'
+        : '')
     : biz.forbidPrices
       ? ' JANGAN PERNAH menyebut nominal rupiah.'
       : '';
@@ -317,10 +319,13 @@ const LINK = /https?:\/\/|\bwww\.|\bwa\.me\b|\b[a-z0-9-]+\.(com|id|co\.id|net|or
 export function checkReply(reply: string, asked = ''): string | null {
   if (biz.forbidPrices) {
     // Harga boleh disebut hanya kalau angka itu memang tertulis di daftar
-    // produk. Daftar tanpa harga = semua nominal ditolak, seperti semula.
+    // produk, atau pemilik menuliskannya di catatan/panduan (mis. biaya
+    // survei). Tanpa satu pun nominal tertulis = semua nominal ditolak.
     const squash = (s: string): string => s.toLowerCase().replace(/[\s.,]/g, '');
-    const listed = biz.products.map((p) => squash(p.price)).filter(Boolean);
-    const amounts = reply.match(/(?:\bRp\.?|\bIDR)\s?\d[\d.,]*(?:\s?(?:ribu|rb|juta|jt)\b)?|\d[\d.,]*\s?(?:ribu|rb|juta|jt)\b/gi) ?? [];
+    const AMOUNT = /(?:\bRp\.?|\bIDR)\s?\d[\d.,]*(?:\s?(?:ribu|rb|juta|jt)\b)?|\d[\d.,]*\s?(?:ribu|rb|juta|jt)\b/gi;
+    const written = [...(biz.notes ?? '').matchAll(AMOUNT), ...(biz.advice ?? '').matchAll(AMOUNT)].map((m) => squash(m[0]));
+    const listed = [...biz.products.map((p) => squash(p.price)), ...written].filter(Boolean);
+    const amounts = reply.match(AMOUNT) ?? [];
     const bare = /\bIDR\b/i.test(reply) && !amounts.length;
     const unlisted = amounts.some((a) => {
       const n = squash(a).replace(/^(rp|idr)/, '');

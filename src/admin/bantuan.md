@@ -105,7 +105,7 @@ Alamat: `/gfan/knowledge/behavior`. Menu Pengetahuan bot › Cara bot bicara. Se
 - **Pertanyaan dan rekomendasi**: **Yang ditanyakan bot** adalah daftar pertanyaan sebelum bot menyarankan produk (maksimal 12; bot hanya menanyakan yang belum dijawab, paling banyak dua per pesan). **Cara bot menganalisis dan menyarankan**: tulis seperti mengajari karyawan baru, rumus, angka acuan, dan produk mana untuk keadaan apa.
 - **Gaya dan aturan balasan** (lipatan): satu aturan per baris, maksimal 20. Nada yang disukai, hal yang harus dihindari, contoh kalimat, hal yang langsung dikerjakan tanpa bertanya.
 - **Pelajaran dari percakapan** (lipatan): arti satu jenis pesan pelanggan dan yang harus dilakukan bot, maksimal 40. Biasanya ditambahkan lewat tombol **Ajari bot** di Pertanyaan masuk. Bot membaca semua pelajaran pada tiap balasan.
-- **Yang harus dijawab manusia** (lipatan): **Topik** yang selalu diteruskan ke tim (bot menjawab seperti admin yang mengecek sendiri, misalnya "harganya saya cek dulu, nanti saya infokan", lalu mengabari staf), **Sebutan di notifikasi**, dan centang **Bot hanya boleh menyebut harga yang tertulis di daftar produk** (balasan yang menyebut harga lain tidak dikirim).
+- **Yang harus dijawab manusia** (lipatan): **Topik** yang selalu diteruskan ke tim (bot menjawab seperti admin yang mengecek sendiri, misalnya "harganya saya cek dulu, nanti saya infokan", lalu mengabari staf), **Sebutan di notifikasi**, dan centang **Bot hanya boleh menyebut harga yang tertulis di daftar produk** (balasan yang menyebut nominal lain tidak dikirim; nominal yang Anda tulis di catatan atau panduan rekomendasi, misalnya biaya survei, juga boleh).
 
 ## Produk
 
