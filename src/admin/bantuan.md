@@ -32,7 +32,7 @@ Alamat: `/gfan`. Ringkasan 7 hari terakhir.
 - **Angka**: empat kotak angka 7 hari terakhir (percakapan baru, pesan, lead, dan pelanggan yang butuh staf) dan dua grafik harian.
 - **Tahap lead**: semua kontak menurut tahapnya. Klik satu tahap untuk membuka daftar Percakapan yang sudah disaring ke tahap itu.
 - **Perlu perhatian**: pelanggan yang menunggu staf dan masalah bot dalam 24 jam terakhir (WhatsApp terputus, kiriman dijeda, balasan gagal, LLM bermasalah, bot berhenti, cek resi). Klik barisnya untuk membuka percakapan dan membalas dari dashboard.
-- **Pertanyaan yang belum terjawab**: 5 pertanyaan terbaru yang diteruskan bot ke staf karena tidak tahu jawabannya. "Lihat semua" membuka daftar lengkapnya di Pengetahuan bot › Produk.
+- **Pertanyaan yang belum terjawab**: 5 pertanyaan terbaru yang diteruskan bot ke staf karena tidak tahu jawabannya, dengan nama (atau nomor) penanya dan kapan. "Lihat semua" membuka daftar lengkapnya di Pengetahuan bot › Produk.
 
 ## Percakapan
 
@@ -105,7 +105,7 @@ Alamat: `/gfan/knowledge/products`. Menu Pengetahuan bot › Produk. Bot tidak m
 - **Daftar produk**: satu baris untuk satu produk, maksimal 300. Kolom: nama (kode model), keterangan, harga, stok, foto (maksimal 6 per produk, klik ikon foto untuk mengunggah), PDF, dan link Tokopedia dan Shopee. Isi harga dan stok supaya bot bisa menjawabnya; kalau kosong, bot meneruskan pertanyaan itu ke tim. Baris bisa ditempel langsung dari Excel (pilih satu sel, lalu tempel). Tombol **Tambah produk** di bawah tabel. Ikon tempat sampah menghapus baris.
 - **Link marketplace**: klik ikon Tokopedia atau Shopee di baris produk, tempel link produk dari situs marketplace itu (harus diawali `https://`). Saat pelanggan ingin membeli produk itu, bot mengirim linknya sebagai pesan tersendiri, dan tahap pelanggan pindah ke Link terkirim.
 - **Data teknis rinci (opsional)** (lipatan): tabel spesifikasi per kelompok produk (watt, aliran udara, ukuran) yang bisa dikutip bot dengan tepat. **Tambah kelompok** membuat kelompok baru dengan catatan dan tabel. Hapus kelompoknya kalau PDF saja sudah cukup.
-- **Pertanyaan yang belum terjawab**: semua pertanyaan yang diteruskan bot ke staf, dikelompokkan kalau beberapa pelanggan menanyakan hal yang sama, dengan pesan bot sebelum dan sesudahnya. Tiga pilihan per pertanyaan:
+- **Pertanyaan yang belum terjawab**: semua pertanyaan yang diteruskan bot ke staf, dikelompokkan kalau beberapa pelanggan menanyakan hal yang sama. Tiap pertanyaan menampilkan nama penanya (atau nomornya) sebagai tautan ke percakapannya, kapan ditanyakan, dan lencana kalau ditanyakan lebih dari sekali. Di bawahnya ada cuplikan percakapan urut waktu: pesan bot sebelumnya, pesan pelanggan (ditebalkan), dan balasan bot. Kalau pesan pelanggan ternyata jawaban atas pertanyaan bot sebelumnya, bot salah paham: pakai Ajari bot. Kalau bot memang tidak punya datanya, pakai Tambahkan ke pengetahuan. Tiga pilihan per pertanyaan:
   - **Tambahkan ke pengetahuan**: tulis jawabannya sekali. Tanya jawab itu masuk ke "Pengetahuan lain", dan bot bisa menjawabnya mulai pesan berikutnya.
   - **Ajari bot**: kalau bot salah paham maksud pesannya, tulis artinya dan yang harus dilakukan bot. **Bantu jelaskan** meminta LLM menjelaskan kenapa pesan itu diteruskan dan mengusulkan pelajarannya. **Coba lagi** menjalankan ulang balasan dengan pelajaran yang belum disimpan. Pelajaran yang disimpan masuk ke "Pelajaran dari percakapan" di Cara bot bicara.
   - **Abaikan**: pertanyaan dihapus dari daftar.

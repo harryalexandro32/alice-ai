@@ -348,14 +348,22 @@ function shopOrderView(o: OrderRow, contact?: Contact) {
     total: o.total_amount, currency: o.currency, paymentMethod: o.payment_method, isCod: o.is_cod, recipientName: o.recipient_name,
     recipientPhone: o.recipient_phone, items: o.items ?? [], trackingNumber: o.tracking_number, shippingProvider: o.shipping_provider,
     cancelReason: o.cancel_reason, contactPhone: o.contact_phone,
-    contactName: contact ? (contactName(contact) ?? contact.wa_name ?? null) : null,
+    contactName: displayName(contact),
   };
 }
 
+/** Kontak per nomor (satu kueri per nomor yang berbeda); nomor yang tidak dikenal tidak ada di peta. */
+async function contactsByPhone(phones: Iterable<string>): Promise<Map<string, Contact>> {
+  const found = await Promise.all([...new Set(phones)].map((p) => getContact(p)));
+  return new Map(found.filter((c): c is Contact => Boolean(c)).map((c) => [c.phone, c]));
+}
+
+/** Nama pelanggan untuk dashboard: nama dari data lead, atau nama profil WhatsApp-nya, atau null. */
+const displayName = (contact?: Contact): string | null => (contact ? (contactName(contact) ?? contact.wa_name ?? null) : null);
+
 /** Pesanan beserta nama percakapannya (satu kueri per nomor yang berbeda). */
 async function shopOrderViews(rows: OrderRow[]) {
-  const phones = [...new Set(rows.map((o) => o.contact_phone).filter((p): p is string => Boolean(p)))];
-  const contacts = new Map((await Promise.all(phones.map((p) => getContact(p)))).filter((c): c is Contact => Boolean(c)).map((c) => [c.phone, c]));
+  const contacts = await contactsByPhone(rows.map((o) => o.contact_phone).filter((p): p is string => Boolean(p)));
   return rows.map((o) => shopOrderView(o, o.contact_phone ? contacts.get(o.contact_phone) : undefined));
 }
 
@@ -1003,7 +1011,10 @@ export function createAdminHandler(store: AdminStore) {
     // Pertanyaan yang dioper ke staf, dikelompokkan per pertanyaan yang sama.
     if (path === '/handoffs' && method === 'GET') {
       const resolved = url.searchParams.get('status') === 'resolved';
-      const groups = groupHandoffs(await listHandoffs(resolved, resolved ? 500 : 2000));
+      const grouped = groupHandoffs(await listHandoffs(resolved, resolved ? 500 : 2000));
+      // Nama pelanggan contoh (dari data lead atau profil WhatsApp), supaya staf tidak hanya melihat nomor.
+      const contacts = await contactsByPhone(grouped.map((g) => g.phone));
+      const groups = grouped.map((g) => ({ ...g, name: displayName(contacts.get(g.phone)) }));
       if (resolved) return json(200, { groups });
       // Pertanyaan yang masih terbuka: dengan pesan bot sebelumnya dan balasan bot sesudahnya.
       const withContext = await Promise.all(groups.map(async (g, i) => {
