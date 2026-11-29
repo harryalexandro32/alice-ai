@@ -209,6 +209,19 @@ const tests: [string, () => Promise<void>][] = [
     assert.ok(!sent.some((t) => /GFAF-90A/.test(t)));
   }],
 
+  ['saran lebih dari 5 unit tertahan: pelanggan dapat kalimat pengganti dengan ajakan survei, staf dikabari', async () => {
+    await say('halo');
+    next = () => R('Gudang 7.000 m³ butuh 105.000 m³/jam, jadi 6 unit GAC-18-H.', {}, 'info');
+    await say('gudang 50x20x7 pakai air cooler berapa unit?');
+    assert.match(sent.at(-1) ?? '', /hitungkan dulu bersama bagian teknis ya, Bapak\/Ibu[\s\S]*survei[\s\S]*Rp 150\.000/);
+    assert.ok(!sent.some((t) => /6 unit|105\.000/.test(t)), 'hitungannya tidak sampai ke pelanggan');
+    assert.equal(sales.length, 1, 'diserahkan ke staf');
+    // Penolakan lain tetap memakai jalur lama (minta data yang kurang / kalimat handoff).
+    next = () => R('Harganya Rp 1.250.000 saja.');
+    await say('harga?');
+    assert.match(sent.at(-1) ?? '', /boleh diinfokan nama/);
+  }],
+
   ['model yang ditanyakan pelanggan boleh disangkal; karangan lain tetap dibuang', async () => {
     await say('halo');
     next = () => R('Mohon maaf, GZ-400 belum ada di katalog kami. Yang tersedia GZ-200, GZ-250 dan GZ-300.');
@@ -1671,6 +1684,12 @@ const tests: [string, () => Promise<void>][] = [
     assert.equal(checkReply('Tegangan 220/380 V, berat 8.5 kg.'), null);
     assert.ok(checkReply('Sekitar Rp750.000'));
     assert.ok(checkReply('kisaran 2 juta'));
+    // Lebih dari 5 unit tidak pernah disarankan bot; angka yang diketik pelanggan bukan saran.
+    assert.equal(checkReply('Kebutuhannya 105.000 m³/jam, jadi 6 unit GAC-18-H.'), 'menyarankan 6 unit (lebih dari 5)');
+    assert.equal(checkReply('Dengan GAC-10-A butuh 12 unit.'), 'menyarankan 12 unit (lebih dari 5)');
+    assert.equal(checkReply('Cukup 5 unit GAC-18-H, Pak.'), null);
+    assert.equal(checkReply('Untuk 12 unit harganya saya cek dulu ya.', 'harga 12 unit GFAF-40A berapa?'), null, 'angka dari pelanggan');
+    assert.equal(checkReply('Volume udara 18.000 m³/h per unit.'), null, '"per unit" bukan jumlah');
     assert.ok(checkReply('Model GAI-400 tersedia'));
   }],
 

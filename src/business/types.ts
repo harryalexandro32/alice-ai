@@ -146,6 +146,8 @@ export interface EvalCase {
   lacks?: RegExp[];
   intent?: Intent;
   fields?: Record<string, RegExp>;
+  /** Pagar boleh menolak balasan dengan alasan ini: kode yang menangkapnya, jadi kasus dianggap lolos. */
+  rejectedOk?: RegExp;
 }
 
 export interface Business {
@@ -241,6 +243,8 @@ export interface Business {
   extraRules?: string[];
   /** Pagar tambahan atas balasan LLM; alasan penolakan atau null. */
   checkReply?(reply: string, asked: string): string | null;
+  /** Kalimat pengganti saat balasan LLM ditolak pagar dengan alasan ini; null = kalimat handoff biasa. */
+  rejectedText?(reason: string, honorific: string): string | null;
   /** Pertanyaan untuk `npm run eval`. */
   evalCases: EvalCase[];
 }

@@ -650,8 +650,11 @@ async function respond(c: Contact, m: Inbound, stored: string, isNew: boolean, a
     // Yang dihitung "ditanyakan pelanggan": pesan ini dan pesan-pesannya yang baru lalu.
     const asked = [said, ...history.filter((t) => t.dir === 'in').map((t) => t.text)].join('\n');
     const rejected = out ? checkReply(out, asked) : null;
+    // Pengganti khas bisnis untuk penolakan tertentu (mis. GFAN: saran lebih dari 5 unit).
+    let fallback: string | null = null;
     if (rejected) {
       console.error(`[alur] ${c.phone}: balasan dibuang (${rejected})`);
+      fallback = biz.rejectedText?.(rejected, biz.honorific) ?? null;
       out = null;
     }
     if (out) {
@@ -663,7 +666,9 @@ async function respond(c: Contact, m: Inbound, stored: string, isNew: boolean, a
     if (!out) {
       // Tanpa jawaban dari LLM: minta data yang kurang, atau serahkan ke manusia.
       const missing = missingFields(c);
-      if (missing.length && !isNew) {
+      if (fallback) {
+        out = fallback;
+      } else if (missing.length && !isNew) {
         out = askMissing(missing);
       } else if (missing.length) {
         out = null; // salam yang baru dikirim sudah memintanya
