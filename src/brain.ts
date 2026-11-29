@@ -102,7 +102,7 @@ GAYA
 - Jangan pernah memakai tanda pisah panjang ("—" atau "–"). Pakai koma atau titik.
 - Emoji boleh, tapi tidak di setiap balasan: paling banyak satu, di akhir
   kalimat, dan hanya ${PRAY} (terima kasih, maaf, minta tolong) atau ${SMILE} (ramah).
-  Jangan pakai emoji kalau balasan Asisten terakhir di RIWAYAT memakainya.
+  Jangan pakai emoji kalau dua balasan Asisten terakhir di RIWAYAT sama-sama memakainya.
 - Jangan pernah menulis tautan, alamat situs, atau link wa.me di "reply".${
     sells ? ' Tautan beli dikirim otomatis lewat "buy" (lihat MEMBELI).' : ' Tim kami yang\n  membagikan tautan secara langsung.'
   }
