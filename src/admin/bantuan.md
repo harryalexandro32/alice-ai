@@ -20,7 +20,7 @@ Panduan ini untuk staf yang memakai dashboard. Judul bagiannya mengikuti nama me
 Menu dibagi tiga kelompok:
 
 - **Ringkasan**: Beranda, Percakapan, Pesanan.
-- **Pengetahuan bot**: Cara bot bicara, Produk, Brosur.
+- **Pengetahuan bot**: Pertanyaan masuk, Cara bot bicara, Produk, Brosur. Angka merah di Pertanyaan masuk = pertanyaan yang masih menunggu jawaban staf.
 - **Pengaturan**: Umum, WhatsApp, Notifikasi, Tokopedia & Shop, Lanjutan.
 
 Di bawah menu ada tombol bahasa (ID / EN) dan **Keluar**.
@@ -32,7 +32,7 @@ Alamat: `/gfan`. Ringkasan 7 hari terakhir.
 - **Angka**: empat kotak angka 7 hari terakhir (percakapan baru, pesan, lead, dan pelanggan yang butuh staf) dan dua grafik harian.
 - **Tahap lead**: semua kontak menurut tahapnya. Klik satu tahap untuk membuka daftar Percakapan yang sudah disaring ke tahap itu.
 - **Perlu perhatian**: pelanggan yang menunggu staf dan masalah bot dalam 24 jam terakhir (WhatsApp terputus, kiriman dijeda, balasan gagal, LLM bermasalah, bot berhenti, cek resi). Klik barisnya untuk membuka percakapan dan membalas dari dashboard.
-- **Pertanyaan yang belum terjawab**: 5 pertanyaan terbaru yang diteruskan bot ke staf karena tidak tahu jawabannya, dengan nama (atau nomor) penanya dan kapan. "Lihat semua" membuka daftar lengkapnya di Pengetahuan bot › Produk.
+- **Pertanyaan yang belum terjawab**: 5 pertanyaan terbaru yang diteruskan bot ke staf karena tidak tahu jawabannya, dengan nama (atau nomor) penanya dan kapan. "Lihat semua" membuka halaman Pertanyaan masuk.
 
 ## Percakapan
 
@@ -87,6 +87,15 @@ Alamat: `/gfan/orders`. Menu Ringkasan › Pesanan. Pesanan dari toko Tokopedia 
 - Angka merah di menu Pesanan = pesanan yang sudah dibayar tapi belum tertaut ke percakapan.
 - Pesanan masuk lewat webhook dan sinkron tiap 15 menit. Tombol **Sinkron sekarang** ada di Pengaturan › Tokopedia & Shop.
 
+## Pertanyaan masuk
+
+Alamat: `/gfan/knowledge/questions`. Menu Pengetahuan bot › Pertanyaan masuk. Ini antrean kerja harian: pertanyaan yang diteruskan bot ke staf karena tidak tahu jawabannya. Angka merah di menu = jumlah pertanyaan yang masih menunggu. Jawab sekali di sini, dan lain kali bot menjawabnya sendiri.
+
+- **Pertanyaan yang belum terjawab**: semua pertanyaan yang diteruskan bot ke staf, dikelompokkan kalau beberapa pelanggan menanyakan hal yang sama. Tiap pertanyaan menampilkan nama penanya (atau nomornya) sebagai tautan ke percakapannya, kapan ditanyakan, dan lencana kalau ditanyakan lebih dari sekali. Di bawahnya ada cuplikan percakapan urut waktu: pesan bot sebelumnya, pesan pelanggan (ditebalkan), dan balasan bot. Kalau pesan pelanggan ternyata jawaban atas pertanyaan bot sebelumnya, bot salah paham: pakai Ajari bot. Kalau bot memang tidak punya datanya, pakai Tambahkan ke pengetahuan. Tiga pilihan per pertanyaan:
+  - **Tambahkan ke pengetahuan**: tulis jawabannya sekali. Tanya jawab itu masuk ke "Pengetahuan lain", dan bot bisa menjawabnya mulai pesan berikutnya.
+  - **Ajari bot**: kalau bot salah paham maksud pesannya, tulis artinya dan yang harus dilakukan bot. **Bantu jelaskan** meminta LLM menjelaskan kenapa pesan itu diteruskan dan mengusulkan pelajarannya. **Coba lagi** menjalankan ulang balasan dengan pelajaran yang belum disimpan. Pelajaran yang disimpan masuk ke "Pelajaran dari percakapan" di Cara bot bicara.
+  - **Abaikan**: pertanyaan dihapus dari daftar.
+
 ## Cara bot bicara
 
 Alamat: `/gfan/knowledge/behavior`. Menu Pengetahuan bot › Cara bot bicara. Semua isian di halaman ini tersimpan lewat **Simpan dan terapkan**. Tombol **Coba chat** di bilah keadaan menguji hasilnya tanpa mengirim apa pun ke WhatsApp.
@@ -95,20 +104,16 @@ Alamat: `/gfan/knowledge/behavior`. Menu Pengetahuan bot › Cara bot bicara. Se
 - **Pembukaan**: **Salam pembuka** dikirim sekali pada pesan pertama dan sebaiknya sudah meminta semua data di "Data yang dikumpulkan". **Salam kalau namanya sudah diketahui** dipakai saat nama profil WhatsApp pelanggan tampak seperti nama orang; `{nama}` diganti nama itu. **Data yang dikumpulkan**: tabel isian lead (kunci, label, pertanyaan). Kunci ditulis huruf kecil tanpa spasi. Centang "Nama" di baris yang berisi nama pelanggan. Urutan baris = urutan di ringkasan ke sales dan di unduhan CSV. Minimal 1 baris, maksimal 8. Setelah semua data terisi, bot mengirim ringkasannya ke penerima notifikasi "Lead baru".
 - **Pertanyaan dan rekomendasi**: **Yang ditanyakan bot** adalah daftar pertanyaan sebelum bot menyarankan produk (maksimal 12; bot hanya menanyakan yang belum dijawab, paling banyak dua per pesan). **Cara bot menganalisis dan menyarankan**: tulis seperti mengajari karyawan baru, rumus, angka acuan, dan produk mana untuk keadaan apa.
 - **Gaya dan aturan balasan** (lipatan): satu aturan per baris, maksimal 20. Nada yang disukai, hal yang harus dihindari, contoh kalimat, hal yang langsung dikerjakan tanpa bertanya.
-- **Pelajaran dari percakapan** (lipatan): arti satu jenis pesan pelanggan dan yang harus dilakukan bot, maksimal 40. Biasanya ditambahkan lewat tombol **Ajari bot** di Pertanyaan yang belum terjawab. Bot membaca semua pelajaran pada tiap balasan.
+- **Pelajaran dari percakapan** (lipatan): arti satu jenis pesan pelanggan dan yang harus dilakukan bot, maksimal 40. Biasanya ditambahkan lewat tombol **Ajari bot** di Pertanyaan masuk. Bot membaca semua pelajaran pada tiap balasan.
 - **Yang harus dijawab manusia** (lipatan): **Topik** yang selalu diteruskan ke tim (bot menjawab seperti admin yang mengecek sendiri, misalnya "harganya saya cek dulu, nanti saya infokan", lalu mengabari staf), **Sebutan di notifikasi**, dan centang **Bot hanya boleh menyebut harga yang tertulis di daftar produk** (balasan yang menyebut harga lain tidak dikirim).
 
 ## Produk
 
-Alamat: `/gfan/knowledge/products`. Menu Pengetahuan bot › Produk. Bot tidak menjawab hal yang tidak tertulis di halaman ini, di Brosur, atau di Cara bot bicara.
+Alamat: `/gfan/knowledge/products`. Menu Pengetahuan bot › Produk. Bot tidak menjawab hal yang tidak tertulis di halaman ini, di Brosur, atau di Cara bot bicara. Jawaban dari Pertanyaan masuk (Tambahkan ke pengetahuan) masuk ke Pengetahuan lain di halaman ini.
 
 - **Daftar produk**: satu baris untuk satu produk, maksimal 300. Kolom: nama (kode model), keterangan, harga, stok, foto (maksimal 6 per produk, klik ikon foto untuk mengunggah), PDF, dan link Tokopedia dan Shopee. Isi harga dan stok supaya bot bisa menjawabnya; kalau kosong, bot meneruskan pertanyaan itu ke tim. Baris bisa ditempel langsung dari Excel (pilih satu sel, lalu tempel). Tombol **Tambah produk** di bawah tabel. Ikon tempat sampah menghapus baris.
 - **Link marketplace**: klik ikon Tokopedia atau Shopee di baris produk, tempel link produk dari situs marketplace itu (harus diawali `https://`). Saat pelanggan ingin membeli produk itu, bot mengirim linknya sebagai pesan tersendiri, dan tahap pelanggan pindah ke Link terkirim.
 - **Data teknis rinci (opsional)** (lipatan): tabel spesifikasi per kelompok produk (watt, aliran udara, ukuran) yang bisa dikutip bot dengan tepat. **Tambah kelompok** membuat kelompok baru dengan catatan dan tabel. Hapus kelompoknya kalau PDF saja sudah cukup.
-- **Pertanyaan yang belum terjawab**: semua pertanyaan yang diteruskan bot ke staf, dikelompokkan kalau beberapa pelanggan menanyakan hal yang sama. Tiap pertanyaan menampilkan nama penanya (atau nomornya) sebagai tautan ke percakapannya, kapan ditanyakan, dan lencana kalau ditanyakan lebih dari sekali. Di bawahnya ada cuplikan percakapan urut waktu: pesan bot sebelumnya, pesan pelanggan (ditebalkan), dan balasan bot. Kalau pesan pelanggan ternyata jawaban atas pertanyaan bot sebelumnya, bot salah paham: pakai Ajari bot. Kalau bot memang tidak punya datanya, pakai Tambahkan ke pengetahuan. Tiga pilihan per pertanyaan:
-  - **Tambahkan ke pengetahuan**: tulis jawabannya sekali. Tanya jawab itu masuk ke "Pengetahuan lain", dan bot bisa menjawabnya mulai pesan berikutnya.
-  - **Ajari bot**: kalau bot salah paham maksud pesannya, tulis artinya dan yang harus dilakukan bot. **Bantu jelaskan** meminta LLM menjelaskan kenapa pesan itu diteruskan dan mengusulkan pelajarannya. **Coba lagi** menjalankan ulang balasan dengan pelajaran yang belum disimpan. Pelajaran yang disimpan masuk ke "Pelajaran dari percakapan" di Cara bot bicara.
-  - **Abaikan**: pertanyaan dihapus dari daftar.
 - **Pengetahuan lain**: teks bebas untuk hal yang bukan tabel: tanya jawab umum, jam buka, cara pesan, ongkir, garansi. Centang **Tolak kode produk yang tidak ada di data ini** supaya balasan yang menyebut kode produk karangan tidak dikirim.
 
 ## Brosur

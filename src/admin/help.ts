@@ -18,7 +18,7 @@ import { noDash } from '../texts';
 
 /** Kunci halaman yang boleh disebut jawaban (sama dengan ROUTES di routes.ts). */
 export const HELP_PAGES: readonly string[] = [
-  'beranda', 'percakapan', 'pesanan', 'behavior', 'produk', 'brosur', 'pengaturan', 'whatsapp', 'notifikasi', 'marketplace', 'lanjutan',
+  'beranda', 'percakapan', 'pesanan', 'pertanyaan', 'behavior', 'produk', 'brosur', 'pengaturan', 'whatsapp', 'notifikasi', 'marketplace', 'lanjutan',
 ];
 
 export interface HelpInput {

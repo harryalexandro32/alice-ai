@@ -155,7 +155,7 @@ let known = {};
 /** Halaman -> alamat di bawah /<proyek>/. */
 const ROUTES = {
   beranda: '', percakapan: 'conversations', pesanan: 'orders',
-  behavior: 'knowledge/behavior', produk: 'knowledge/products', brosur: 'knowledge/brochures',
+  pertanyaan: 'knowledge/questions', behavior: 'knowledge/behavior', produk: 'knowledge/products', brosur: 'knowledge/brochures',
   pengaturan: 'settings', whatsapp: 'settings/whatsapp', notifikasi: 'settings/notifications', lanjutan: 'settings/advanced',
   marketplace: 'settings/marketplace',
 };
@@ -172,7 +172,7 @@ function renamedPath(rest) {
   return m ? 'conversations/' + m[1] : null;
 }
 /** Halaman Pengetahuan: di sini tombol "Coba chat" tersedia. */
-const KNOWLEDGE = ['behavior', 'produk', 'brosur'];
+const KNOWLEDGE = ['pertanyaan', 'behavior', 'produk', 'brosur'];
 
 const pathOf = (pg, pid = project) => '/' + pid + (ROUTES[pg] ? '/' + ROUTES[pg] : '');
 const convPath = (phone, pid = project) => '/' + pid + '/conversations/' + encodeURIComponent(phone);
@@ -202,8 +202,9 @@ const PAGES = {
   percakapan: () => ['', T('Percakapan', 'Conversations'), T('Semua calon pelanggan yang chat dengan bot. Klik satu baris untuk membuka percakapannya dan membalas dari sini.', 'All prospective customers who chatted with the bot. Click a row to open the conversation and reply from here.')],
   pesanan: () => ['', T('Pesanan', 'Orders'), T('Pesanan dari toko Tokopedia & Shop yang ditautkan. Pesanan dicocokkan ke percakapan lewat nomor pesanan, atau ditautkan di sini.', 'Orders from the linked Tokopedia & Shop store. An order is matched to a conversation by its order number, or you link it here.')],
   chat: () => [T('Percakapan', 'Conversations'), T('Percakapan', 'Conversation'), ''],
+  pertanyaan: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Pertanyaan masuk', 'Incoming questions'), T('Pertanyaan yang diteruskan bot ke staf karena tidak tahu jawabannya. Jawab sekali di sini, dan lain kali bot menjawabnya sendiri.', 'Questions that the bot forwarded to staff because it did not know the answer. Answer once here, and next time the bot answers by itself.')],
   behavior: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Cara bot bicara', 'How the bot talks'), T('Siapa yang menjawab, pembukaan, pertanyaan dan rekomendasi, gaya, dan yang harus dijawab manusia. Perubahan berlaku mulai pesan berikutnya setelah Anda menyimpan.', 'Who answers, the opening, questions and recommendations, the style, and what a human must answer. Changes apply from the next message after you save.')],
-  produk: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Produk', 'Products'), T('Daftar produk, pengetahuan lain, dan pertanyaan yang belum terjawab. Bot tidak menjawab hal yang tidak tertulis di sini.', 'The product list, other knowledge and unanswered questions. The bot does not answer anything that is not written here.')],
+  produk: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Produk', 'Products'), T('Daftar produk, data teknis, dan pengetahuan lain. Bot tidak menjawab hal yang tidak tertulis di sini.', 'The product list, technical data and other knowledge. The bot does not answer anything that is not written here.')],
   brosur: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Brosur', 'Brochures'), T('Brosur dan katalog PDF yang bisa dikirim bot ke pelanggan.', 'PDF brochures and catalogues the bot can send to customers.')],
   pengaturan: () => [T('Pengaturan', 'Settings'), T('Umum', 'General'), T('Proyek, saat admin ikut membalas, dan follow-up.', 'Project, when an admin also replies, and follow-up.')],
   whatsapp: () => [T('Pengaturan', 'Settings'), 'WhatsApp', T('Tautkan nomor bot, lihat keadaan bot, dan pengaman nomornya.', 'Link the bot\'s number, and see the bot\'s status and the number safeguard.')],
@@ -722,7 +723,7 @@ function renderLessons() {
       el('td', { className: 'act' }, xBtn(T('Hapus pelajaran', 'Delete lesson'), () => { list.splice(i, 1); setDirty(true, 'lessons'); renderLessons(); })));
   }));
   if (!list.length) body.append(el('tr', {}, el('td', { colSpan: 2, style: 'padding:10px;color:var(--muted)',
-    textContent: T('Belum ada pelajaran. Tambahkan lewat “Ajari bot” di Pertanyaan yang belum terjawab, atau tulis sendiri di sini.', 'No lessons yet. Add one with “Teach the bot” in Unanswered questions, or write one here.') })));
+    textContent: T('Belum ada pelajaran. Tambahkan lewat “Ajari bot” di Pertanyaan masuk, atau tulis sendiri di sini.', 'No lessons yet. Add one with “Teach the bot” in Incoming questions, or write one here.') })));
   $('lessonTable').replaceChildren(headRow([T('Pelajaran', 'Lesson')]), body);
 }
 $('addLesson').addEventListener('click', () => {
@@ -1266,7 +1267,7 @@ document.querySelector('.help-tabs').addEventListener('click', (e) => {
 // aksi. Dibuka dengan tombol Cari di bilah atas, Ctrl+K / ⌘K, atau "/" selama tidak sedang mengetik.
 // Semua dicari di peramban dari data yang sudah dimuat; daftar percakapan dimuat saat kotak dibuka kalau belum ada.
 
-const QS_PAGES = ['beranda', 'percakapan', 'pesanan', 'behavior', 'produk', 'brosur', 'pengaturan', 'whatsapp', 'notifikasi', 'marketplace', 'lanjutan'];
+const QS_PAGES = ['beranda', 'percakapan', 'pesanan', 'pertanyaan', 'behavior', 'produk', 'brosur', 'pengaturan', 'whatsapp', 'notifikasi', 'marketplace', 'lanjutan'];
 /** Urutan kelompok hasil, dan berapa hasil paling banyak per kelompok. */
 const QS_GROUPS = [
   ['page', () => T('Halaman', 'Pages'), 11], ['chat', () => T('Percakapan', 'Conversations'), 8],
@@ -1276,7 +1277,7 @@ $('qsKey').textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.
 
 /** Kata lain yang biasa diketik orang untuk satu halaman (mis. "wa" untuk WhatsApp). */
 const QS_KEYS = {
-  beranda: 'home dashboard ringkasan', percakapan: 'chat lead pelanggan customer', behavior: 'salam gaya aturan prompt pelajaran ajari',
+  beranda: 'home dashboard ringkasan', percakapan: 'chat lead pelanggan customer', pertanyaan: 'belum terjawab handoff diteruskan staf ajari bot jawab questions', behavior: 'salam gaya aturan prompt pelajaran ajari',
   produk: 'katalog harga stok marketplace tokopedia shopee', brosur: 'pdf katalog', pengaturan: 'proyek follow-up',
   whatsapp: 'wa qr pairing tautkan nomor', notifikasi: 'penerima sales wa kabar', lanjutan: 'biaya llm error warning mode uji resi binderbyte saldo',
   marketplace: 'tokopedia tiktok shop toko tautkan pesanan', pesanan: 'order pesanan resi bayar tokopedia',
@@ -2879,10 +2880,24 @@ $('orderTrack').addEventListener('click', async () => {
 let handoffData = null;
 
 async function loadHandoffs() {
+  const pid = project;
   try {
-    handoffData = (await api('handoffs?status=open')).groups;
+    const r = await api('handoffs?status=open');
+    if (pid !== project) return;
+    handoffData = r.groups;
     renderHandoffs();
   } catch (e) { toast(e.message, true); }
+}
+
+/** Angka di menu Pertanyaan masuk: pertanyaan yang masih menunggu jawaban staf (per kelompok). */
+function setQuestionBadge() {
+  const n = handoffData ? handoffData.length : 0;
+  const b = $('qBadge');
+  b.textContent = n > 99 ? '99+' : String(n);
+  b.classList.toggle('on', n > 0);
+  const tip = n + T(' pertanyaan menunggu jawaban', n === 1 ? ' question waiting for an answer' : ' questions waiting for an answer');
+  b.title = n > 0 ? tip : '';
+  if (n > 0) b.setAttribute('aria-label', tip); else b.removeAttribute('aria-label');
 }
 
 /** Lencana "ditanyakan berapa kali": hanya kalau lebih dari sekali, supaya staf tahu mana yang sering ditanya. */
@@ -2900,6 +2915,7 @@ function askerNode(g) {
 
 function renderHandoffs() {
   const list = handoffData || [];
+  setQuestionBadge();
   $('questionList').replaceChildren(...(list.length ? list.map(questionItem) : [el('p', { className: 'help', textContent: T('Belum ada pertanyaan yang menunggu jawaban. Pertanyaan yang diteruskan bot ke staf akan muncul di sini.', 'No questions waiting for an answer. Questions that the bot forwards to staff will appear here.') })]));
 }
 
@@ -3060,6 +3076,7 @@ async function loadHome() {
   const [eMetrics, eTrend, eHandoffs, eLeads] = res.map(failure);
   if (h) handoffData = h.groups;
   if (leads) leadData = leads;
+  setQuestionBadge();
   homeData = { metrics, trend, errors: { metrics: eMetrics, trend: eTrend, handoffs: eHandoffs, leads: eLeads } };
   renderHome();
   setBadge();
@@ -3142,12 +3159,12 @@ function renderHome() {
   $('homeQuestions').replaceChildren(...(loading ? skeleton('qrow', 3)
     : errors.handoffs ? [errorNote(errors.handoffs)]
     : qs.length ? qs.map((g) => el('div', { className: 'qrow' },
-      el('a', { className: 'q link', href: pathOf('produk') + '#questions', textContent: g.question, title: g.question }),
+      el('a', { className: 'q link', href: pathOf('pertanyaan'), textContent: g.question, title: g.question }),
       el('small', {}, el('span', { className: g.name ? '' : 'phone', textContent: g.name || g.phone }),
         ...(g.count > 1 ? [' · ' + (g.people > 1 ? g.people + T(' pelanggan', ' customers') : g.count + '×')] : []), ' · ' + when(g.last_at))))
     : [el('p', { className: 'help', textContent: T('Belum ada pertanyaan yang diteruskan ke staf.', 'No questions forwarded to staff yet.') })]));
   $('allQuestions').textContent = !loading && (handoffData || []).length > 5
-    ? T('Lihat semua (', 'See all (') + handoffData.length + ') →' : T('Buka di Pengetahuan bot › Produk →', 'Open in Bot knowledge › Products →');
+    ? T('Lihat semua (', 'See all (') + handoffData.length + ') →' : T('Buka Pertanyaan masuk →', 'Open Incoming questions →');
 }
 
 /** Isi kartu "Perlu perhatian" dari daftar pelanggan dan warning bot. */
@@ -3906,7 +3923,7 @@ function renderNav() {
   for (const a of document.querySelectorAll('a[data-to]')) a.href = pathOf(a.dataset.to);
   $('homeLink').href = pathOf('beranda');
   $('convBack').href = pathOf('percakapan');
-  $('allQuestions').href = pathOf('produk') + '#questions';
+  $('allQuestions').href = pathOf('pertanyaan');
 }
 
 /** Judul, keterangan, dan tanda menu untuk halaman yang sedang tampil. */
@@ -3984,9 +4001,8 @@ function show(next, r = {}) {
     renderMarketplace();
     void loadShopInfo();
   }
-  if (page === 'produk') {
-    // Daftar yang sudah dimuat Beranda langsung digambar: kartu ini dekat bawah halaman, jadi tanpa isinya
-    // halaman terlalu pendek dan guliran ke #questions (dari "Lihat semua") berhenti di tempat yang salah.
+  if (page === 'pertanyaan') {
+    // Daftar yang sudah dimuat Beranda langsung digambar, lalu dimuat ulang.
     if (handoffData) renderHandoffs();
     void loadHandoffs();
   }
@@ -4085,6 +4101,7 @@ async function openProject(id) {
   shopFilter = 'semua';
   $('shopSearch').value = '';
   setShopBadge();
+  setQuestionBadge();
   $('waNumber').value = '';
   clearQr();
   $('chat').replaceChildren(chatHint());
@@ -4097,6 +4114,8 @@ async function openProject(id) {
   $('strip').hidden = false;
   $('helpFab').hidden = false;
   renderAll();
+  // Angka di menu Pertanyaan masuk, juga di halaman yang tidak memuat daftarnya sendiri.
+  void loadHandoffs();
   // Tinggi kepala (kini dengan bilah keadaan) langsung ditulis, tidak menunggu ResizeObserver:
   // kalau menunggu, isi halaman sempat tergambar setinggi kepala lama lalu melompat turun.
   putHeight($('chrome'), '--chrome-h');

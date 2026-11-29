@@ -125,6 +125,7 @@
       <a data-nav="percakapan"><svg class="i" aria-hidden="true"><use href="#i-message-circle"/></svg><span data-en="Conversations">Percakapan</span><span class="badge" id="convBadge"></span></a>
       <a data-nav="pesanan"><svg class="i" aria-hidden="true"><use href="#i-package"/></svg><span data-en="Orders">Pesanan</span><span class="badge" id="shopBadge"></span></a>
       <div class="nav-group" data-en="Bot knowledge">Pengetahuan bot</div>
+      <a data-nav="pertanyaan"><svg class="i" aria-hidden="true"><use href="#i-help-circle"/></svg><span data-en="Incoming questions">Pertanyaan masuk</span><span class="badge" id="qBadge"></span></a>
       <a data-nav="behavior"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg><span data-en="How the bot talks">Cara bot bicara</span></a>
       <a data-nav="produk"><svg class="i" aria-hidden="true"><use href="#i-package"/></svg><span data-en="Products">Produk</span></a>
       <a data-nav="brosur"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><span data-en="Brochures">Brosur</span></a>
@@ -284,6 +285,16 @@
         </div>
       </section>
 
+      <!-- ================= Pengetahuan: Pertanyaan masuk ================= -->
+      <!-- Antrean kerja harian: pertanyaan yang diteruskan bot ke staf. Jawabannya masuk ke Produk (Pengetahuan lain)
+           atau ke Cara bot bicara (Pelajaran dari percakapan). -->
+      <section data-page="pertanyaan">
+        <div class="card" id="questions">
+          <div class="ch"><h2 data-en="Unanswered questions">Pertanyaan yang belum terjawab</h2><p class="help" data-en="All questions that the bot forwarded to staff. The same question from several customers is grouped into one. “Add to knowledge” saves the question and your answer in “Other knowledge” on the Products page. The bot can answer it from the next message.">Semua pertanyaan yang diteruskan bot ke staf. Pertanyaan yang sama dari beberapa pelanggan digabung jadi satu. “Tambahkan ke pengetahuan” menyimpan pertanyaan dan jawaban Anda di “Pengetahuan lain” di halaman Produk. Bot bisa menjawabnya mulai pesan berikutnya.</p></div>
+          <div class="cb" id="questionList"></div>
+        </div>
+      </section>
+
       <!-- ================= Pengetahuan: Cara bot bicara ================= -->
       <!-- Satu halaman panjang. Dua bagian terakhir dilipat; keadaan bukanya diingat per bagian. Lipatan dengan
            data-toc (tanpa nilai) masuk daftar "Di halaman ini" dengan judul lipatannya. -->
@@ -343,7 +354,7 @@
         <details class="fold" id="lessons" data-remember data-toc>
           <summary><span data-en="Lessons from conversations">Pelajaran dari percakapan</span></summary>
           <div class="fold-body">
-            <p class="help" style="margin-bottom:12px" data-en="Each lesson explains what a customer message means and what the bot must do. A lesson is written after a real conversation that the bot did not reply to well. You usually add lessons with “Teach the bot” in Unanswered questions (Bot knowledge › Products). The bot reads the lessons on every reply, and also applies them to similar messages.">Tiap pelajaran menjelaskan arti pesan pelanggan dan apa yang harus dilakukan bot. Pelajaran ditulis setelah percakapan nyata yang tidak dibalas bot dengan baik. Biasanya Anda menambahkannya lewat “Ajari bot” di Pertanyaan yang belum terjawab (Pengetahuan bot › Produk). Bot membaca pelajaran di tiap balasan, dan juga menerapkannya pada pesan yang mirip.</p>
+            <p class="help" style="margin-bottom:12px" data-en="Each lesson explains what a customer message means and what the bot must do. A lesson is written after a real conversation that the bot did not reply to well. You usually add lessons with “Teach the bot” in Incoming questions (Bot knowledge › Incoming questions). The bot reads the lessons on every reply, and also applies them to similar messages.">Tiap pelajaran menjelaskan arti pesan pelanggan dan apa yang harus dilakukan bot. Pelajaran ditulis setelah percakapan nyata yang tidak dibalas bot dengan baik. Biasanya Anda menambahkannya lewat “Ajari bot” di Pertanyaan masuk (Pengetahuan bot › Pertanyaan masuk). Bot membaca pelajaran di tiap balasan, dan juga menerapkannya pada pesan yang mirip.</p>
             <div class="scroll"><table class="grid" id="lessonTable"></table></div>
             <p class="cb-acts fold-acts"><button class="btn ghost" id="addLesson" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add lesson">Tambah pelajaran</span></button></p>
           </div>
@@ -377,10 +388,6 @@
             <p style="margin:0 0 12px"><button class="btn ghost" id="addSeries" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add group">Tambah kelompok</span></button></p>
           </div>
         </details>
-        <div class="card" id="questions">
-          <div class="ch"><h2 data-en="Unanswered questions">Pertanyaan yang belum terjawab</h2><p class="help" data-en="All questions that the bot forwarded to staff. The same question from several customers is grouped into one. “Add to knowledge” saves the question and your answer in “Other knowledge” below. The bot can answer it from the next message.">Semua pertanyaan yang diteruskan bot ke staf. Pertanyaan yang sama dari beberapa pelanggan digabung jadi satu. “Tambahkan ke pengetahuan” menyimpan pertanyaan dan jawaban Anda di “Pengetahuan lain” di bawah. Bot bisa menjawabnya mulai pesan berikutnya.</p></div>
-          <div class="cb" id="questionList"></div>
-        </div>
         <div class="card" id="other">
           <div class="ch"><h2 data-en="Other knowledge">Pengetahuan lain</h2><p class="help" data-en="Anything that is not a table, for example common questions, opening hours and how to order. Write it as it is, in the bot's language.">Hal yang tidak berbentuk tabel, misalnya tanya jawab umum, jam buka, dan cara pesan. Tulis apa adanya.</p></div>
           <div class="cb">
