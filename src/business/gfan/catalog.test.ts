@@ -52,6 +52,8 @@ assert.deepEqual(unknownModels('Kami sarankan GFAF-40A atau GAI-200, juga GFC10-
 assert.deepEqual(unknownModels('gfaf 40a dan gz200 tersedia'), []);
 assert.deepEqual(unknownModels('Seri GFC, GAI Series dan GZ cocok'), []);
 assert.deepEqual(unknownModels('Ada GFAF-70A dan GZ-400'), ['GFAF-70A', 'GZ-400']);
+// Nama dari price list jet fan dibaca sebagai model brosurnya.
+assert.deepEqual(unknownModels('GZ-315 alias GZ-3000 CMH, juga gz1360 dan GZ-1998'), []);
 assert.deepEqual(unknownModels('GFC20-30A'), ['GFC20-30A']);
 assert.deepEqual(unknownModels('GAI-100.'), []);
 assert.deepEqual(unknownModels('Air cooler GAC-18-H, gac10a, dan GAC-10C'), []);
