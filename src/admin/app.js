@@ -2885,9 +2885,17 @@ async function loadHandoffs() {
   } catch (e) { toast(e.message, true); }
 }
 
-function askedLine(g) {
-  return g.count + T('× ditanyakan', '× asked') + (g.people > 1 ? T(' oleh ', ' by ') + g.people + T(' orang', ' people') : '') +
-    T(' · terakhir ', ' · last ') + when(g.last_at);
+/** Lencana "ditanyakan berapa kali": hanya kalau lebih dari sekali, supaya staf tahu mana yang sering ditanya. */
+function askedChip(g) {
+  if (g.count < 2) return null;
+  const text = g.people > 1 ? T('Ditanyakan ' + g.people + ' pelanggan', 'Asked by ' + g.people + ' customers') : T('Ditanyakan ' + g.count + '×', 'Asked ' + g.count + '×');
+  return el('span', { className: 'chip info', textContent: text });
+}
+
+/** Siapa yang bertanya: nama (kalau ada) sebagai tautan ke percakapannya, lalu nomornya. */
+function askerNode(g) {
+  const link = el('a', { className: 'link' + (g.name ? '' : ' phone'), href: convPath(g.phone), textContent: g.name || g.phone });
+  return g.name ? [link, el('span', { className: 'phone', textContent: g.phone })] : [link];
 }
 
 function renderHandoffs() {
@@ -2896,32 +2904,47 @@ function renderHandoffs() {
 }
 
 /**
- * Satu pertanyaan yang dioper bot ke tim: konteksnya (pesan bot sebelumnya dan balasan bot), lalu tiga
- * pilihan: jawab untuk pelanggan (masuk "Pengetahuan lain"), ajari bot (jadi pelajaran), atau abaikan.
+ * Satu pertanyaan yang dioper bot ke tim, disusun seperti yang dibaca staf dari atas ke bawah:
+ * 1. siapa yang bertanya (nama atau nomor, kapan, berapa kali);
+ * 2. cuplikan percakapannya urut waktu: pesan bot sebelumnya, pesan pelanggan (ditebalkan), balasan bot;
+ * 3. tiga pilihan: jawab untuk pelanggan (masuk "Pengetahuan lain"), ajari bot (jadi pelajaran), atau abaikan.
  */
 function questionItem(g) {
   const box = el('textarea', { rows: 2, maxLength: 4000, placeholder: T('Tulis jawabannya seperti Anda menjawab pelanggan…', 'Write the answer as you would tell the customer…') });
-  box.setAttribute('aria-label', T('Jawaban', 'Answer'));
-  const add = el('button', { type: 'button', className: 'btn' }, ico('book-plus'), T('Tambahkan ke pengetahuan', 'Add to knowledge'));
-  const teach = el('button', { type: 'button', className: 'btn ghost' }, ico('sparkles'), T('Ajari bot', 'Teach the bot'));
-  const skip = el('button', { type: 'button', className: 'btn ghost' }, ico('x'), T('Abaikan', 'Ignore'));
+  box.setAttribute('aria-label', T('Jawaban untuk pelanggan', 'Answer for the customer'));
+  const add = hint(el('button', { type: 'button', className: 'btn' }, ico('book-plus'), T('Tambahkan ke pengetahuan', 'Add to knowledge')),
+    T('Bot tidak punya datanya. Tulis jawabannya di atas; tanya jawab ini masuk ke “Pengetahuan lain”.', 'The bot has no data for this. Write the answer above; the question and answer go into “Other knowledge”.'));
+  const teach = hint(el('button', { type: 'button', className: 'btn ghost' }, ico('sparkles'), T('Ajari bot', 'Teach the bot')),
+    T('Bot salah paham maksud pesannya. Jelaskan arti pesan seperti ini dan yang harus dilakukan bot.', 'The bot misread the message. Explain what a message like this means and what the bot must do.'));
+  const skip = hint(el('button', { type: 'button', className: 'btn ghost' }, ico('x'), T('Abaikan', 'Ignore')),
+    T('Hapus dari daftar tanpa menyimpan apa pun.', 'Remove from the list without saving anything.'));
   add.addEventListener('click', () => void resolveQuestion(g, 'ditambahkan', box.value, [add, teach, skip]));
   skip.addEventListener('click', () => void resolveQuestion(g, 'diabaikan', '', [add, teach, skip]));
 
+  // Kepala: siapa yang bertanya dan kapan; di kanan, lencana kalau pertanyaan ini ditanyakan lebih dari sekali.
+  const head = el('div', { className: 'qhead' },
+    el('div', { className: 'qwho' }, ...askerNode(g), el('span', { className: 'qsep', textContent: '·' }), el('span', { textContent: when(g.last_at) })),
+    askedChip(g));
+
+  // Cuplikan percakapan, urut waktu. Pesan pelanggan ditebalkan: itu pertanyaan yang harus diputuskan.
   const ctx = g.context || {};
-  const line = (label, text) => el('div', { className: 'qctx-l' }, el('b', { textContent: label }), el('span', { textContent: text }));
-  // Balasan panjang dipotong 3 baris; "Lihat semua" membukanya (alasan handoff sering ada di kalimat terakhir).
-  const long = (ctx.before || '').length + (ctx.reply || '').length > 220 || /\n/.test(ctx.reply || '');
-  const more = long ? el('button', { type: 'button', className: 'linkbtn', textContent: T('Lihat semua', 'Show all') }) : null;
-  const context = ctx.before || ctx.reply ? el('div', { className: 'qctx' },
-    ctx.before ? line(T('Pesan bot sebelumnya: ', 'Earlier bot message: '), ctx.before) : null,
-    ctx.reply ? line(T('Balasan bot: ', 'Bot reply: '), ctx.reply) : line(T('Balasan bot: ', 'Bot reply: '), T('(tidak ada)', '(none)')), more) : null;
-  if (more) {
-    more.addEventListener('click', () => {
-      const open = context.classList.toggle('open');
-      more.textContent = open ? T('Ringkas', 'Show less') : T('Lihat semua', 'Show all');
-    });
-  }
+  const who = g.name || T('Pelanggan', 'Customer');
+  const row = (label, text, cls) => [el('span', { className: 'qchat-who', textContent: label, title: label }), el('div', { className: 'qchat-m ' + cls, textContent: text })];
+  // Pesan yang panjang dipotong 3 baris; "Lihat semua" membukanya (alasan handoff sering ada di kalimat terakhir).
+  // Tombolnya baru tampil kalau ada pesan yang benar-benar terpotong, diperiksa setelah kartunya digambar.
+  const more = el('button', { type: 'button', className: 'linkbtn', hidden: true, textContent: T('Lihat semua', 'Show all') });
+  const context = el('div', { className: 'qchat' },
+    ...(ctx.before ? row(T('Bot', 'Bot'), ctx.before, 'bot') : []),
+    ...row(who, g.question, 'cust'),
+    ...(ctx.reply ? row(T('Bot', 'Bot'), ctx.reply, 'bot') : row(T('Bot', 'Bot'), T('(bot tidak membalas)', '(the bot did not reply)'), 'bot none')),
+    more);
+  context.setAttribute('aria-label', T('Cuplikan percakapan', 'Conversation excerpt'));
+  const clipped = () => [...context.querySelectorAll('.qchat-m')].some((m) => m.scrollHeight > m.clientHeight + 1);
+  requestAnimationFrame(() => { if (context.isConnected) more.hidden = !clipped(); });
+  more.addEventListener('click', () => {
+    const open = context.classList.toggle('open');
+    more.textContent = open ? T('Ringkas', 'Show less') : T('Lihat semua', 'Show all');
+  });
 
   // "Ajari bot": tulis pelajarannya (atau minta usulan), coba dulu, lalu simpan.
   const lesson = el('textarea', { rows: 3, maxLength: 600,
@@ -2938,7 +2961,9 @@ function questionItem(g) {
     el('p', { className: 'help', textContent: T('Jelaskan arti pesan seperti ini dan apa yang harus dilakukan bot. Bot membaca pelajaran di tiap balasan, dan juga menerapkannya pada pesan yang mirip.',
       'Explain what a message like this means and what the bot must do. The bot reads lessons on every reply, and also applies them to similar messages.') }),
     why, lesson, el('div', { className: 'acts' }, save, retry, explain, cancel), result);
-  const answer = el('div', {}, box, el('div', { className: 'acts' }, add, teach, skip));
+  const answer = el('div', { className: 'qact' },
+    el('div', { className: 'qact-l', textContent: T('Jawaban untuk pelanggan', 'Answer for the customer') }),
+    box, el('div', { className: 'acts' }, add, teach, skip));
   const busyBtns = (on) => { for (const b of [save, retry, explain, cancel]) b.disabled = on; };
 
   teach.addEventListener('click', () => { answer.hidden = true; panel.hidden = false; lesson.focus(); });
@@ -2979,9 +3004,7 @@ function questionItem(g) {
   });
   save.addEventListener('click', () => void resolveQuestion(g, 'diajarkan', lesson.value, [save, retry, explain, cancel]));
 
-  return el('div', { className: 'qitem' }, el('div', { className: 'q', textContent: g.question }),
-    el('div', { className: 'm' }, askedLine(g) + T(' · contoh dari ', ' · example from '), el('a', { className: 'link', href: convPath(g.phone), textContent: g.phone })),
-    context, answer, panel);
+  return el('div', { className: 'qitem' }, head, context, answer, panel);
 }
 
 async function resolveQuestion(g, resolution, answer, buttons) {
@@ -3120,7 +3143,8 @@ function renderHome() {
     : errors.handoffs ? [errorNote(errors.handoffs)]
     : qs.length ? qs.map((g) => el('div', { className: 'qrow' },
       el('a', { className: 'q link', href: pathOf('produk') + '#questions', textContent: g.question, title: g.question }),
-      el('small', { textContent: g.count + '× · ' + when(g.last_at) })))
+      el('small', {}, el('span', { className: g.name ? '' : 'phone', textContent: g.name || g.phone }),
+        ...(g.count > 1 ? [' · ' + (g.people > 1 ? g.people + T(' pelanggan', ' customers') : g.count + '×')] : []), ' · ' + when(g.last_at))))
     : [el('p', { className: 'help', textContent: T('Belum ada pertanyaan yang diteruskan ke staf.', 'No questions forwarded to staff yet.') })]));
   $('allQuestions').textContent = !loading && (handoffData || []).length > 5
     ? T('Lihat semua (', 'See all (') + handoffData.length + ') →' : T('Buka di Pengetahuan bot › Produk →', 'Open in Bot knowledge › Products →');

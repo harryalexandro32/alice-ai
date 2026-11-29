@@ -1230,10 +1230,12 @@ const PNG = Buffer.from(
       assert.equal(await addHandoff(C1, '  bisa KIRIM ke papua?? ', t + 1), false, 'sama (setelah dinormalkan) dan belum dijawab: tidak dicatat lagi');
       assert.equal(await addHandoff(C2, 'Bisa kirim ke Papua', t + 2), true);
       assert.equal(await addHandoff(C2, 'Garansinya berapa lama?', t + 3), true);
+      await updateContact(C2, { wa_name: 'Sari' });
       const open = (await call('/api/gfan/handoffs?status=open')).body.groups;
       assert.equal(open.length, 2);
       const papua = open.find((g: { question: string }) => /papua/i.test(g.question));
       assert.deepEqual([papua.count, papua.people, papua.last_at], [2, 2, t + 2], 'dikelompokkan per pertanyaan yang sama');
+      assert.deepEqual([papua.phone, papua.name], [C2, 'Sari'], 'contoh = penanya terbaru, dengan nama profil WhatsApp-nya');
       const garansi = open.find((g: { question: string }) => /garansi/i.test(g.question));
       const resolve = (id: number, body: unknown) => post(`/api/gfan/handoffs/${id}/resolve`, body);
       assert.equal((await resolve(papua.id, {})).status, 400);
@@ -1249,7 +1251,7 @@ const PNG = Buffer.from(
       assert.equal((await resolve(papua.id, { resolution: 'diabaikan' })).status, 409, 'sudah selesai');
       assert.equal((await call('/api/gfan/handoffs')).body.groups.length, 1);
       const done = (await call('/api/gfan/handoffs?status=resolved')).body.groups;
-      assert.deepEqual([done.length, done[0].resolution, done[0].count], [1, 'ditambahkan', 2]);
+      assert.deepEqual([done.length, done[0].resolution, done[0].count, done[0].name], [1, 'ditambahkan', 2, 'Sari']);
       // Pengetahuan lain yang sudah penuh: ditolak dengan pesan yang jelas.
       assert.equal((await put({ notes: 'x'.repeat(29_990) })).status, 200);
       assert.match((await resolve(garansi.id, { resolution: 'ditambahkan', answer: 'Satu tahun untuk semua produk.' })).body.error, /terlalu panjang/);
@@ -1280,6 +1282,7 @@ const PNG = Buffer.from(
       assert.equal(thread.at(-2).quote, null);
       const g = (await call('/api/gfan/handoffs?status=open')).body.groups.find((x: { phone: string }) => x.phone === C3);
       assert.deepEqual(g.context, { before: ASK, reply: REPLY }, 'pesan bot sebelumnya dan balasan bot, tanpa tanda lampiran');
+      assert.equal(g.name, null, 'kontak tanpa nama: hanya nomornya');
 
       // Bantu jelaskan: LLM menerima riwayat, pesannya, dan balasan bot saat itu.
       let seen: { question: string; history: { text: string }[]; reply: string } | null = null;

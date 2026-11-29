@@ -617,17 +617,29 @@ label.f.cp-f { margin: 0; }
 /* Keterangan di bawah kotak balasan: berjarak dari kotaknya. */
 .replybox ~ .help { margin-top: 10px; font-size: 13px; }
 .replybox textarea { flex: 1; }
-.qitem { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; background: var(--surface2); }
-.qitem .q { font-weight: 600; white-space: pre-wrap; word-break: break-word; }
-.qitem .m { color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
+.qitem { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; background: var(--card); }
 .qitem .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+/* Kepala pertanyaan: siapa yang bertanya dan kapan (kiri), lencana "ditanyakan berapa kali" (kanan). */
+.qhead { display: flex; justify-content: space-between; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+.qwho { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.qwho a { font-weight: 600; color: var(--blue); text-decoration: none; }
+.qwho a:hover { text-decoration: underline; }
+.qwho .qsep { color: var(--faint); }
 /* Konteks pertanyaan: pesan bot sebelumnya dan balasan bot, dipotong 3 baris (lengkapnya di halaman chat). */
-.qctx { display: grid; gap: 4px; margin: 0 0 10px; padding: 8px 10px; border-left: 3px solid var(--line); background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; font-size: 13px; }
-.qctx-l { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; word-break: break-word; color: var(--ink2, var(--ink)); }
-.qctx-l b { color: var(--muted); font-weight: 600; }
-.qctx.open .qctx-l { display: block; -webkit-line-clamp: unset; }
-.qctx .linkbtn { justify-self: start; padding: 0; border: 0; background: none; height: auto; color: var(--blue); font-size: 13px; cursor: pointer; }
-.qctx .linkbtn:hover { text-decoration: underline; }
+/* Cuplikan percakapan: dua kolom (siapa, pesannya), urut waktu seperti di halaman Percakapan. Pesan bot pada
+   latar isian, pesan pelanggan ditebalkan pada latar biru muda: itu yang harus diputuskan staf. */
+.qchat { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 10px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--surface2); font-size: 13px; }
+.qchat-who { padding-top: 7px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: 12px; font-weight: 600; color: var(--muted); }
+.qchat-m { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding: 7px 10px; border-radius: 8px; white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
+.qchat-m.bot { background: var(--field); border: 1px solid var(--line-soft); color: var(--ink2); }
+.qchat-m.none { color: var(--faint); font-style: italic; }
+.qchat-m.cust { background: var(--blue-soft); color: var(--ink); font-weight: 600; font-size: 14px; }
+.qchat.open .qchat-m { display: block; -webkit-line-clamp: unset; }
+.qchat .linkbtn { grid-column: 2; justify-self: start; padding: 0; border: 0; background: none; height: auto; color: var(--blue); font-size: 13px; cursor: pointer; }
+.qchat .linkbtn:hover { text-decoration: underline; }
+/* Bagian keputusan: label kecil di atas kotak jawaban, lalu tiga tombolnya. */
+.qact { margin-top: 12px; }
+.qact-l { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
 /* Panel "Ajari bot": penjelasan, kotak pelajaran, tombol, lalu hasil "Coba lagi". */
 .qteach { display: grid; gap: 8px; }
 .qteach .help { margin: 0; }
@@ -636,10 +648,11 @@ label.f.cp-f { margin: 0; }
 .qtry-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
 .qtry-reply { white-space: pre-wrap; word-break: break-word; padding: 8px 10px; border-radius: var(--radius); background: var(--bubble-out, var(--blue-soft)); font-size: 13px; }
 .lesson-ex { padding: 0 10px 8px; font-size: 12px; color: var(--muted); }
-.qrow { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+/* Baris pertanyaan di Beranda: pertanyaannya satu baris, di bawahnya siapa yang bertanya dan kapan. */
+.qrow { display: grid; gap: 2px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
 .qrow:last-child { border-bottom: 0; }
-.qrow .q { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.qrow small { color: var(--muted); white-space: nowrap; }
+.qrow .q { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.qrow small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- coba bicara (panel samping) ---- */
 .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 18; display: none; }
@@ -773,6 +786,11 @@ div.sub.sub-first { margin-top: 0; }
   .row4, .tiles.four { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 820px) {
+  /* Cuplikan percakapan: nama di atas pesannya, supaya pesannya selebar kartu. */
+  .qchat { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .qchat-who { padding: 0; max-width: none; text-align: left; }
+  .qchat-who + .qchat-m { margin-bottom: 6px; }
+  .qchat .linkbtn { grid-column: 1; }
   /* Menu samping jadi laci dari kiri; latar buram di belakangnya menutup laci saat diklik. */
   .app { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 21; width: min(288px, 86vw); border-right: 1px solid var(--line);
