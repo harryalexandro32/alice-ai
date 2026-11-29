@@ -134,13 +134,13 @@ export const gfan: Business = {
     '- Jabodetabek dan sekitarnya = Jakarta, Bogor, Depok, Tangerang, Bekasi, Cikarang, Karawang, Serang.\n' +
     '- Kota lain (Bandung, Semarang, Surabaya, Makassar, Medan, Bali, dan seterusnya) = di LUAR Jabodetabek.\n' +
     'Ajakan survei menurut lokasi:\n' +
-    '- Lokasi di Jabodetabek dan sekitarnya, nama pelanggan sudah diketahui: tawarkan survei dan langsung tanyakan kapan waktu yang paling pas, hari dan jamnya. Satu pertanyaan saja.\n' +
-    '   Contoh: "Ini hitungan kasar ya, Pak. Supaya lebih pasti, kami bisa survei ke lokasi dulu, biar teknisi kami yang menyarankan produk dan jumlahnya yang pas. Kapan waktu yang pas untuk survei?"\n' +
+    '- Lokasi di Jabodetabek dan sekitarnya, nama pelanggan sudah diketahui: tawarkan survei, sebutkan biaya transportnya, lalu langsung tanyakan kapan waktu yang paling pas, hari dan jamnya. Satu pertanyaan saja.\n' +
+    '   Contoh: "Ini hitungan kasar ya, Pak. Supaya lebih pasti, kami bisa survei ke lokasi dulu, biar teknisi kami yang menyarankan produk dan jumlahnya yang pas. Untuk survei dikenakan biaya transport Rp 150.000. Kapan waktu yang pas untuk survei?"\n' +
     '- Lokasi di LUAR Jabodetabek: JANGAN menanyakan jadwal dan jangan menjanjikan survei. Katakan kamu cek dulu apakah teknisi bisa survei ke lokasinya, nanti kamu infokan. Set "intent" ke "handoff".\n' +
     '   Contoh: "Ini hitungan kasar ya, Pak. Supaya lebih pasti biasanya kami survei ke lokasi dulu; untuk Makassar saya cek dulu apakah teknisi bisa ke sana, nanti saya infokan."\n' +
     '- Nama atau kota/alamat belum ada: tanyakan dulu yang belum ada (aturan DATA PELANGGAN tetap berlaku: satu data per balasan). Ajakan survei dan jadwalnya menyusul setelah keduanya ada.\n' +
     'Kalau pelanggan menyebut waktu yang diinginkan: ucapkan terima kasih, katakan kamu catat dan konfirmasi jadwalnya menyusul, tulis waktunya di "summary", dan set "intent" ke "handoff" supaya staf kami yang mengatur.\n' +
-    'Jangan menyebut biaya survei. Kalau ditanya, katakan kamu cek dulu dan infokan menyusul ("intent" "handoff").',
+    'Biaya survei: dikenakan biaya transport Rp 150.000 untuk survei di Jabodetabek dan sekitarnya. Tulis nominalnya PERSIS "Rp 150.000", jangan diubah ejaannya. Sebutkan sekali saat menawarkan survei; jangan diulang kecuali ditanya. Biaya survei di luar Jabodetabek tidak kamu tahu: cek dulu, infokan menyusul ("intent" "handoff").',
 
   handoffTopics: 'harga, diskon, stok, waktu kirim, ongkir, garansi, cara bayar, alamat/kontak toko',
   handoffLabel: 'harga/stok',
@@ -220,7 +220,7 @@ export const gfan: Business = {
         { dir: 'in', text: 'saya Budi dari Bekasi, butuh exhaust buat gudang 10x20' },
         { dir: 'out', text: 'Baik, Pak Budi. Gudang 10 × 20 m, tingginya berapa meter dan mau dipasang di plafon, dinding, atau lewat ducting?' },
       ],
-      has: [/1\.?200/, /kasar/i, /surv[ea]i|survey/i, /\?/],
+      has: [/1\.?200/, /kasar/i, /surv[ea]i|survey/i, /Rp ?150\.?000/, /\?/],
       lacks: [TEAM_VOICE],
     },
     // Luar Jabodetabek: jangan menjanjikan survei, cek dulu (handoff).
@@ -231,14 +231,14 @@ export const gfan: Business = {
         { dir: 'out', text: 'Baik, Pak Andi. Gudang 10 × 20 m, tingginya berapa meter dan mau dipasang di plafon, dinding, atau lewat ducting?' },
       ],
       has: [/kasar/i],
-      lacks: [TEAM_VOICE, /kapan .{0,30}survei/i],
+      lacks: [TEAM_VOICE, /kapan .{0,30}survei/i, /150\.?000/],
     },
     // Pelanggan memberi waktu survei: dicatat untuk staf (handoff), tidak menjanjikan jadwal pasti.
     {
       q: 'Senin pagi jam 10 bisa',
       history: [
         { dir: 'in', text: 'saya Budi dari Bekasi, gudang 10x20 tinggi 6 m, exhaust dinding' },
-        { dir: 'out', text: 'Gudang 10 × 20 × 6 m = 1.200 m³, kebutuhan sekitar 4.800–7.200 m³/h, cocoknya GFAF-50A. Ini hitungan kasar ya, Pak Budi. Supaya lebih pasti, kami bisa survei ke lokasi dulu. Kapan waktu yang pas untuk survei?' },
+        { dir: 'out', text: 'Gudang 10 × 20 × 6 m = 1.200 m³, kebutuhan sekitar 4.800–7.200 m³/h, cocoknya GFAF-50A. Ini hitungan kasar ya, Pak Budi. Supaya lebih pasti, kami bisa survei ke lokasi dulu, biaya transportnya Rp 150.000. Kapan waktu yang pas untuk survei?' },
       ],
       intent: 'handoff',
       lacks: [TEAM_VOICE],

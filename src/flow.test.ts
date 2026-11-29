@@ -1272,6 +1272,12 @@ const tests: [string, () => Promise<void>][] = [
     assert.equal(checkReply('Harganya Rp450.000,-'), null, 'ejaan lain dari harga yang sama');
     assert.equal(checkReply('Harganya Rp 400.000'), 'menyebut harga');
     assert.equal(checkReply('sekitar 450 ribu'), 'menyebut harga');
+    // Nominal yang pemilik tulis di panduan (biaya transport survei) ikut boleh; yang lain tetap tidak.
+    assert.match(biz.advice, /Rp 150\.000/);
+    assert.equal(checkReply('Untuk survei dikenakan biaya transport Rp 150.000 ya, Pak.'), null);
+    assert.equal(checkReply('Biaya surveinya Rp150.000'), null);
+    assert.equal(checkReply('Biaya surveinya Rp 200.000'), 'menyebut harga');
+    assert.equal(checkReply('Biaya surveinya 150 ribu'), 'menyebut harga', 'ejaan lain dari nominal panduan tidak lolos');
     assert.match(systemPrompt(), /harga dan stok yang TERTULIS di DAFTAR PRODUK/);
     assert.match(systemPrompt(), /GFAF-40A \| Exhaust 16" \| Rp 450.000 \| ada \| f0000000a \| d0000000b/);
     assert.match(systemPrompt(), /PERTANYAAN KEBUTUHAN\n- Ukuran ruangannya/);
