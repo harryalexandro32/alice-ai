@@ -1676,12 +1676,12 @@ const tests: [string, () => Promise<void>][] = [
   ['emoji: paling banyak satu, dan tidak di setiap balasan', async () => {
     assert.equal(oneEmoji('Siap Pak 🙏🏻😊 Kami cek ☺️ dulu ya 👍'), 'Siap Pak 🙏🏻 Kami cek dulu ya');
     assert.equal(paceEmoji('Terima kasih 🙏🏻 Kami cek dulu ya ☺️', []), 'Terima kasih 🙏🏻 Kami cek dulu ya');
-    assert.equal(paceEmoji('Terima kasih 🙏🏻 Kami cek dulu ya', ['Siap ☺️', 'Kota mana?']), 'Terima kasih. Kami cek dulu ya');
-    assert.equal(paceEmoji('Boleh 🙏🏻\nKota mana?', ['Siap ☺️', 'a', 'b']), 'Boleh 🙏🏻\nKota mana?', 'hanya dua pesan terakhir');
+    assert.equal(paceEmoji('Terima kasih 🙏🏻 Kami cek dulu ya', ['Kota mana?', 'Siap ☺️']), 'Terima kasih. Kami cek dulu ya');
+    assert.equal(paceEmoji('Boleh 🙏🏻\nKota mana?', ['Siap ☺️', 'Kota mana?']), 'Boleh 🙏🏻\nKota mana?', 'hanya pesan bot terakhir yang dihitung');
     assert.equal(paceEmoji('Kipas GFAN® 16 inci, harga ↔ stok ✅', ['Halo 🙏']), 'Kipas GFAN® 16 inci, harga ↔ stok', 'tanda ® dan panah bukan emoji');
     assert.equal(followupEmoji('Halo Pak, jadi yang mana?'), `Halo Pak, jadi yang mana? ${PRAY}`);
     assert.equal(followupEmoji('Halo Pak 😊 jadi yang mana? 🙏'), 'Halo Pak jadi yang mana? 😊', 'emoji pertama pindah ke akhir');
-    assert.match(systemPrompt(), /Emoji boleh, tapi jarang/);
+    assert.match(systemPrompt(), /Emoji boleh, tapi tidak di setiap balasan/);
 
     // Emoji yang dibuang tidak meninggalkan spasi sebelum tanda baca.
     const none = (t: string) => paceEmoji(t, ['Halo 🙏']);
@@ -1718,18 +1718,19 @@ const tests: [string, () => Promise<void>][] = [
     assert.ok(!sameText(null, NON_TEXT));
     assert.ok(!sameText(OPT_OUT_ACK, NON_TEXT));
 
-    // Salam pembuka memakai emoji, jadi balasan LLM sesudahnya dan sesudahnya lagi tanpa emoji.
+    // Berselang: salam pembuka memakai emoji, jadi balasan LLM sesudahnya tanpa
+    // emoji; yang sesudahnya lagi boleh satu, dan seterusnya.
     next = () => R('Ada, Pak 🙏🏻 Untuk ruangan seluas apa?');
     await say('ada jet fan?');
     assert.ok(sent[0]?.includes('🙏'), 'salam dari profil tidak diubah');
     assert.equal(sent[1], 'Ada, Pak. Untuk ruangan seluas apa?');
     await say('10 x 20 meter');
-    assert.equal(sent[2], 'Ada, Pak. Untuk ruangan seluas apa?', 'salam masih di dua pesan terakhir');
+    assert.equal(sent[2], 'Ada, Pak 🙏🏻 Untuk ruangan seluas apa?', 'pesan bot terakhir tanpa emoji: boleh satu');
     next = () => R('Siap, kami catat ☺️');
     await say('ok');
-    assert.equal(sent[3], 'Siap, kami catat ☺️', 'dua pesan terakhir tanpa emoji: boleh satu');
+    assert.equal(sent[3], 'Siap, kami catat');
     await say('makasih');
-    assert.equal(sent[4], 'Siap, kami catat');
+    assert.equal(sent[4], 'Siap, kami catat ☺️');
     next = () => R('🙏🏻');
     await say('sama-sama');
     assert.deepEqual(sent.slice(5), [PRAY], 'balasan hanya emoji tidak menjadi kalimat cadangan');

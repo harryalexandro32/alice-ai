@@ -132,14 +132,15 @@ function dropEmoji(text: string, keep: number): string {
 export const oneEmoji = (text: string): string => dropEmoji(text, 1);
 
 /**
- * Emoji di balasan LLM, supaya tidak muncul di setiap pesan: kalau salah satu
- * dari dua pesan bot terakhir (`recentOuts`, terbaru di akhir) sudah memakai
- * emoji, balasan ini tanpa emoji; kalau tidak, paling banyak satu. Balasan
+ * Emoji di balasan LLM, supaya tidak muncul di setiap pesan: kalau pesan bot
+ * terakhir (`recentOuts`, terbaru di akhir) sudah memakai emoji, balasan ini
+ * tanpa emoji; kalau tidak, paling banyak satu. Jadi kira-kira berselang,
+ * satu balasan dengan emoji, satu tanpa. Balasan
  * yang isinya hanya emoji ("🙏🏻") tetap dikirim dengan satu emoji, supaya
  * tidak menjadi balasan kosong yang diserahkan ke tim.
  */
 export function paceEmoji(reply: string, recentOuts: readonly (string | null | undefined)[]): string {
-  if (!recentOuts.slice(-2).some(hasEmoji)) return oneEmoji(reply);
+  if (!hasEmoji(recentOuts.at(-1))) return oneEmoji(reply);
   const bare = dropEmoji(reply, 0);
   return bare.trim() ? bare : oneEmoji(reply);
 }
