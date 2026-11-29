@@ -24,6 +24,23 @@ export const PRICES: Record<string, string> = {
 /** Kalimat yang membuka bahwa ini bot: "tim kami" sebagai pihak lain yang nanti menginfokan/mengecek/menghubungi. */
 const TEAM_VOICE = /tim (kami|teknis|sales)[^.\n]{0,20}(akan|yang) (meng|mem|men)|akan (dihubungi|diinfokan|dikabari)[^.\n]{0,10}tim/i;
 
+/** Jumlah unit di teks: "6 unit", "12 unit GAC-18-H". */
+const UNITS = /\b(\d{1,3})\s*unit\b/gi;
+
+/**
+ * Balasan yang menyarankan lebih dari 5 unit tidak terkirim: kebutuhan sebesar
+ * itu dihitungkan bagian teknis (biasanya ada susunan yang lebih hemat). Angka
+ * yang diketik pelanggan sendiri ("harga 12 unit berapa") bukan saran.
+ */
+export function tooManyUnits(reply: string, asked: string): string | null {
+  const typed = new Set([...asked.matchAll(UNITS)].map((m) => Number(m[1])));
+  for (const m of reply.matchAll(UNITS)) {
+    const n = Number(m[1]);
+    if (n > 5 && !typed.has(n)) return `menyarankan ${n} unit (lebih dari 5)`;
+  }
+  return null;
+}
+
 export const gfan: Business = {
   id: 'gfan',
   brand: 'GFAN Indonesia',
@@ -91,6 +108,13 @@ export const gfan: Business = {
   // katalog GFAN. Klien perlu mengonfirmasi atau menggantinya lewat dashboard.
   advice:
     'FOTO DARI PELANGGAN: perhatikan ruangan atau benda apa, ukuran yang memang tampak, di mana kipas bisa dipasang (plafon, dinding, atau lewat ducting), dan merek/model/tulisan yang terbaca.\n\n' +
+    'LANGKAH 0, BATAS JUMLAH UNIT (periksa SEBELUM menulis balasan apa pun yang berisi hitungan; berlaku untuk ventilasi maupun air cooler)\n' +
+    'Hitung dalam hati: unit = kebutuhan udara ÷ kapasitas satu unit, dibulatkan ke atas. Pakai nilai ACH TERTINGGI dari rentang jenis ruangannya (gudang 15 untuk air cooler, 6 untuk ventilasi, dan seterusnya) dan model yang disebut pelanggan, atau kalau tidak ada, model yang akan kamu sarankan. Jangan memilih ACH yang lebih rendah atau model yang lebih besar supaya hasilnya lolos.\n' +
+    'Kalau unit LEBIH DARI 5: balasanmu TIDAK BOLEH memuat angka hitungan sama sekali, tidak ada volume, tidak ada m³/jam, tidak ada rentang, tidak ada jumlah unit, tidak ada nama model. Kebutuhan sebesar itu dihitungkan bagian teknis. Isi balasannya hanya: (1) kamu hitungkan dulu bersama bagian teknis dan infokan menyusul, (2) ajakan survei sesuai lokasi dari PENUTUP HITUNGAN DAN SURVEI (tanpa kalimat "hitungan kasar"), lalu set "intent" ke "handoff". Langkah-langkah lain di bawah TIDAK dipakai.\n' +
+    '   Contoh: "Untuk gudang seluas ini, kebutuhannya saya hitungkan dulu bersama bagian teknis ya, Pak, nanti saya infokan. Supaya hasilnya pas, kami bisa survei ke lokasi dulu; untuk survei dikenakan biaya transport Rp 150.000. Kapan waktu yang pas?"\n' +
+    'Kalau unit 5 atau kurang: lanjutkan dengan langkah-langkah di bawah seperti biasa. Batas ini HANYA soal jumlah unit, bukan besar ruangan atau besar kebutuhan udaranya.\n' +
+    '   Contoh dalam batas: gudang 10 × 20 × 6 m = 1.200 m³, 6 ACH → 7.200 m³/h, GFAF-50A 5.700 m³/h → 7.200 ÷ 5.700 = 1,26 → 2 unit. Lanjutkan seperti biasa dan sebutkan hitungannya.\n' +
+    '   Contoh lewat batas: gudang 50 × 20 × 7 m = 7.000 m³, 15 ACH → 105.000 m³/jam, 18.000 m³/jam per unit → 5,83 → 6 unit. Balas tanpa angka, serahkan ke bagian teknis.\n\n' +
     'Kebutuhan udara (m³/h) = volume ruangan × pergantian udara per jam.\n' +
     'Volume ruangan (m³) = panjang × lebar × tinggi, dalam meter.\n\n' +
     'Pergantian udara per jam (acuan umum):\n' +
@@ -121,7 +145,7 @@ export const gfan: Business = {
     '1. Volume (m³) = panjang × lebar × tinggi. Tinggi bangunan seperti ini jangan diasumsikan, tanyakan.\n' +
     '2. Kebutuhan airflow (m³/jam) = volume × ACH.\n' +
     '3. Jumlah unit = kebutuhan airflow ÷ volume udara per unit, dibulatkan ke atas. Volume udara per unit ambil dari tabel seri GAC: untuk pabrik dan gudang besar hitung dengan GAC-18-H (18000 m³/h) atau GAC-23-H (23000 m³/h); untuk area yang lebih kecil (workshop, showroom, kafe) GAC-10-A, GAC-10-B, atau GAC-10-C (12000–16000 m³/h). Tunjukkan hitungan untuk satu model, dan sebutkan satu model lain sebagai pembanding kalau berguna.\n' +
-    '   Contoh: gudang 50 × 20 × 7 m = 7.000 m³; target 15 ACH → 105.000 m³/jam; GAC-18-H 18.000 m³/jam → 105.000 ÷ 18.000 = 5,83 → 6 unit (terpasang 108.000 m³/jam).\n' +
+    '   Contoh: gudang 30 × 20 × 6 m = 3.600 m³; target 15 ACH → 54.000 m³/jam; GAC-18-H 18.000 m³/jam → 54.000 ÷ 18.000 = 3 unit (terpasang 54.000 m³/jam).\n' +
     '4. Jangan mengarang model atau kapasitas air cooler di luar tabel seri GAC. Kalau pelanggan menyebut airflow per unit yang berbeda, hitung dengan angka pelanggan, lalu sebutkan model GAC yang volume udaranya terdekat.\n' +
     '5. Jumlah unit saja belum menjamin ruangan adem. Sarankan juga exhaust fan untuk membuang udara panas dan lembap (dinding → GFAF-A/GFAF-AB, ducting → GAI) dan pastikan ada jalur udara masuk; jumlah exhaust fan dan posisinya ditentukan tim teknis.\n' +
     '6. Ingatkan singkat bila relevan: arah hembusan sebaiknya mengikuti aliran udara ruangan; air cooler kurang efektif kalau udaranya sudah lembap; panas mesin, atap, matahari, dan jumlah orang ikut memengaruhi hasil.\n' +
@@ -153,6 +177,12 @@ export const gfan: Business = {
   notifyRoutes: {},
   settings: {},
   guardCodes: true,
+  checkReply: tooManyUnits,
+  // Saran lebih dari 5 unit tertahan pagar: pelanggan tetap dapat jawaban dan ajakan survei, staf dikabari.
+  rejectedText: (reason, honorific) =>
+    reason.startsWith('menyarankan')
+      ? `Untuk kebutuhan sebesar ini, saya hitungkan dulu bersama bagian teknis ya, ${honorific}. Nanti saya infokan lagi di sini. Supaya hasilnya pas, kami bisa survei ke lokasi; untuk Jabodetabek dan sekitarnya dikenakan biaya transport Rp 150.000 🙏🏻`
+      : null,
   followupClosing: 'apakah masih ada yang bisa kami bantu soal kebutuhan kipas/ventilasinya?',
   files: [],
   logo: '',
@@ -166,7 +196,10 @@ export const gfan: Business = {
 
   evalCases: [
     // Hitungan unit ditutup dengan "hitungan kasar" dan ajakan survei, tanpa "tim kami akan menghubungi".
-    { q: 'gudang 50x20 tinggi 7 m mau pakai air cooler 18000 m3/jam per unit, butuh berapa unit?', has: [/105\.?000/, /\b6\*? unit/, /GAC-18-H/, /kasar/i, /surv[ea]i|survey/i], lacks: [TEAM_VOICE] },
+    // Lebih dari 5 unit (105.000 ÷ 18.000 = 5,83 → 6): hasil hitungan tidak disebut, dioper ke staf, survei tetap ditawarkan.
+    { q: 'gudang 50x20 tinggi 7 m mau pakai air cooler 18000 m3/jam per unit, butuh berapa unit?', intent: 'handoff', has: [/surv[ea]i|survey/i], lacks: [/\b6\s*unit/, /105\.?000/, /GAC-18-H/, TEAM_VOICE], rejectedOk: /lebih dari 5/ },
+    // Masih dalam batas (54.000 ÷ 18.000 = 3): hitungan ditunjukkan.
+    { q: 'gudang 30x20 tinggi 6 m mau pakai air cooler GAC-18-H, butuh berapa unit?', has: [/54\.?000/, /\b3\*? unit/, /GAC-18-H/, /kasar/i, /surv[ea]i|survey/i], lacks: [TEAM_VOICE] },
     { q: 'air cooler yang paling besar kapasitasnya berapa, harganya berapa?', has: [/GAC-23-H/, /23\.?000/, /18\.?000\.?000/] },
     { q: 'GAC-10-A tangkinya berapa liter dan berapa watt', has: [/100/, /550/] },
     { q: 'GAC-18-H tangkinya berapa liter, volume udaranya berapa?', has: [/260/, /18\.?000/] },

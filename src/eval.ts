@@ -33,13 +33,17 @@ import { setDefaultProject } from './project';
     if (!r) problems.push('tidak ada hasil');
     else {
       const guard = checkReply(r.reply, c.q);
-      if (guard) problems.push(`pagar: ${guard}`);
-      for (const re of c.has ?? []) if (!re.test(r.reply)) problems.push(`tidak memuat ${re}`);
-      for (const re of c.lacks ?? []) if (re.test(r.reply)) problems.push(`memuat ${re}`);
-      if (c.intent && r.intent !== c.intent) problems.push(`intent ${r.intent}, harusnya ${c.intent}`);
-      for (const [k, re] of Object.entries(c.fields ?? {})) {
-        const v = r.fields[k];
-        if (!v || !re.test(v)) problems.push(`${k} = ${v ?? 'null'}`);
+      if (guard && c.rejectedOk?.test(guard)) {
+        // Pagar menangkapnya: balasan ini tidak akan terkirim, kode yang mengambil alih.
+      } else {
+        if (guard) problems.push(`pagar: ${guard}`);
+        for (const re of c.has ?? []) if (!re.test(r.reply)) problems.push(`tidak memuat ${re}`);
+        for (const re of c.lacks ?? []) if (re.test(r.reply)) problems.push(`memuat ${re}`);
+        if (c.intent && r.intent !== c.intent) problems.push(`intent ${r.intent}, harusnya ${c.intent}`);
+        for (const [k, re] of Object.entries(c.fields ?? {})) {
+          const v = r.fields[k];
+          if (!v || !re.test(v)) problems.push(`${k} = ${v ?? 'null'}`);
+        }
       }
     }
     if (!problems.length) pass += 1;
