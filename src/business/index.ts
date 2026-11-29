@@ -96,6 +96,24 @@ function apply(ctx: ProjectCtx, overrides: Partial<Editable>): void {
     b.notes = legacy;
   }
   b.lessons = Array.isArray(b.lessons) ? b.lessons : [];
+  // Profil yang disimpan saat aturan gaya masih daftar terpisah (`styleRules`):
+  // aturan itu menggantikan aturan bawaan (baris tanpa contoh), seperti dulu,
+  // dan berada di depan pelajaran. Setelah pemilik menyimpan "Aturan dan
+  // pelajaran" sekali, kunci lamanya dihapus (lihat saveBiz).
+  const old = overrides as { styleRules?: unknown; lessonsMerged?: unknown };
+  const dedup = (rows: Lesson[]): Lesson[] => {
+    const seen = new Set<string>();
+    return rows.filter((l) => !seen.has(l.rule) && seen.add(l.rule));
+  };
+  if (Array.isArray(old.styleRules)) {
+    const kept = overrides.lessons === undefined ? b.lessons.filter((l) => l.example) : b.lessons;
+    const rules = old.styleRules.filter((r): r is string => typeof r === 'string' && r.trim() !== '').map((r) => ({ rule: r.trim(), example: '' }));
+    b.lessons = dedup([...rules, ...kept]);
+  } else if (overrides.lessons !== undefined && old.lessonsMerged !== true) {
+    // Pelajaran disimpan sebelum peleburan, saat aturan bawaan masih daftar
+    // terpisah: aturan bawaan itu tetap berlaku di depan pelajarannya.
+    b.lessons = dedup([...ctx.seed.lessons.filter((l) => !l.example), ...b.lessons]);
+  }
   // Produk yang disimpan sebelum ada tautan marketplace: tanpa tautan.
   b.products = (b.products ?? []).map((p) => ({ ...p, links: linksOf(p.links) }));
   // Profil lama bisa menyimpan penerima dengan jalur yang sudah dihapus (email,
@@ -231,21 +249,21 @@ const text = (v: unknown, max: number, name: string, required = false): string =
  * Periksa masukan dari dashboard. Melempar pesan yang bisa ditampilkan ke
  * pemilik. Hanya kunci yang dikenal yang lolos; sisanya dibuang diam-diam.
  */
-export const LESSON_LIMITS = { rows: 40, rule: 600, example: 600 };
+export const LESSON_LIMITS = { rows: 50, rule: 600, example: 600 };
 
 /** Periksa daftar pelajaran dari dashboard. Baris tanpa pelajaran dibuang. */
 export function validateLessons(input: unknown): Lesson[] {
   const L = LESSON_LIMITS;
-  if (!Array.isArray(input)) throw new Error('Pelajaran harus berupa daftar');
+  if (!Array.isArray(input)) throw new Error('Aturan dan pelajaran harus berupa daftar');
   const rows = input
     .map((raw: Record<string, unknown>) => ({
       rule: String(raw?.rule ?? '').replace(/\r\n/g, '\n').trim(),
       example: String(raw?.example ?? '').replace(/\s+/g, ' ').trim(),
     }))
     .filter((x) => x.rule);
-  if (rows.length > L.rows) throw new Error(`Pelajaran: maksimal ${L.rows}`);
+  if (rows.length > L.rows) throw new Error(`Aturan dan pelajaran: maksimal ${L.rows} baris`);
   for (const [i, x] of rows.entries()) {
-    if (x.rule.length > L.rule) throw new Error(`Pelajaran ${i + 1}: maksimal ${L.rule} karakter`);
+    if (x.rule.length > L.rule) throw new Error(`Aturan baris ${i + 1}: maksimal ${L.rule} karakter`);
     if (x.example.length > L.example) x.example = x.example.slice(0, L.example);
   }
   return rows;
@@ -279,10 +297,8 @@ export function validate(input: Record<string, unknown>): Partial<Editable> {
     set('questions', input.questions.map((q, i) => text(q, 200, `Pertanyaan baris ${i + 1}`)).filter(Boolean));
   }
   if ('lessons' in input) set('lessons', validateLessons(input.lessons));
-  if ('styleRules' in input) {
-    if (!Array.isArray(input.styleRules) || input.styleRules.length > 20) throw new Error('Aturan balasan: maksimal 20 baris');
-    set('styleRules', input.styleRules.map((r, i) => text(r, 400, `Aturan balasan baris ${i + 1}`)).filter(Boolean));
-  }
+  // Dashboard yang masih terbuka dari sebelum aturan gaya dan pelajaran dilebur.
+  if ('styleRules' in input && !('lessons' in input)) throw new Error('Halaman dashboard ini sudah lama: muat ulang halaman, lalu simpan lagi');
   if ('catalog' in input) {
     const catalog = validateCatalog(input.catalog);
     if (renderCatalog(catalog).length > 60_000) throw new Error('Data teknis terlalu besar (maksimal ±60.000 karakter)');
@@ -389,7 +405,12 @@ export function validate(input: Record<string, unknown>): Partial<Editable> {
 /** Simpan perubahan (sudah divalidasi) ke database dan langsung pakai. */
 export async function saveBiz(changes: Partial<Editable>): Promise<void> {
   const ctx = currentProject();
-  const next = { ...(await getProfile(ctx.id)), ...changes } as Partial<Editable>;
+  const next = { ...(await getProfile(ctx.id)), ...changes } as Partial<Editable> & { styleRules?: unknown; lessonsMerged?: boolean };
+  // Daftar yang disimpan dari dashboard baru sudah memuat aturan gaya (lihat apply).
+  if (changes.lessons !== undefined) {
+    delete next.styleRules;
+    next.lessonsMerged = true;
+  }
   const at = Date.now();
   await saveProfile(ctx.id, next as Record<string, unknown>, at);
   ctx.stamp = Math.max(ctx.stamp, at);

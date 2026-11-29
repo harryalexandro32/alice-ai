@@ -287,7 +287,7 @@
 
       <!-- ================= Pengetahuan: Pertanyaan masuk ================= -->
       <!-- Antrean kerja harian: pertanyaan yang diteruskan bot ke staf. Jawabannya masuk ke Produk (Pengetahuan lain)
-           atau ke Cara bot bicara (Pelajaran dari percakapan). -->
+           atau ke Cara bot bicara (Aturan dan pelajaran). -->
       <section data-page="pertanyaan">
         <div class="card" id="questions">
           <div class="ch"><h2 data-en="Unanswered questions">Pertanyaan yang belum terjawab</h2><p class="help" data-en="All questions that the bot forwarded to staff. The same question from several customers is grouped into one. “Add to knowledge” saves the question and your answer in “Other knowledge” on the Products page. The bot can answer it from the next message.">Semua pertanyaan yang diteruskan bot ke staf. Pertanyaan yang sama dari beberapa pelanggan digabung jadi satu. “Tambahkan ke pengetahuan” menyimpan pertanyaan dan jawaban Anda di “Pengetahuan lain” di halaman Produk. Bot bisa menjawabnya mulai pesan berikutnya.</p></div>
@@ -343,20 +343,12 @@
             <textarea rows="18" data-key="advice"></textarea>
           </div>
         </div>
-        <details class="fold" id="style" data-remember data-toc>
-          <summary><span data-en="Reply style and rules">Gaya dan aturan balasan</span></summary>
-          <div class="fold-body">
-            <p class="help" style="margin-bottom:12px" data-en="How the bot writes and behaves, one rule per row. Write it the way you would brief a new admin: the tone you like, what to avoid, an example sentence, and what to do right away without asking. Use “Try chat” to see the result.">Cara bot menulis dan bersikap, satu aturan per baris. Tulis seperti memberi arahan ke admin baru: nada yang Anda suka, hal yang harus dihindari, contoh kalimat, dan hal yang langsung dikerjakan tanpa bertanya. Pakai “Coba chat” untuk melihat hasilnya.</p>
-            <div class="scroll"><table class="grid" id="rules"></table></div>
-            <p class="cb-acts fold-acts"><button class="btn ghost" id="addRule" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add rule">Tambah aturan</span></button></p>
-          </div>
-        </details>
         <details class="fold" id="lessons" data-remember data-toc>
-          <summary><span data-en="Lessons from conversations">Pelajaran dari percakapan</span></summary>
+          <summary><span data-en="Rules and lessons">Aturan dan pelajaran</span></summary>
           <div class="fold-body">
-            <p class="help" style="margin-bottom:12px" data-en="Each lesson explains what a customer message means and what the bot must do. A lesson is written after a real conversation that the bot did not reply to well. You usually add lessons with “Teach the bot” in Incoming questions (Bot knowledge › Incoming questions). The bot reads the lessons on every reply, and also applies them to similar messages.">Tiap pelajaran menjelaskan arti pesan pelanggan dan apa yang harus dilakukan bot. Pelajaran ditulis setelah percakapan nyata yang tidak dibalas bot dengan baik. Biasanya Anda menambahkannya lewat “Ajari bot” di Pertanyaan masuk (Pengetahuan bot › Pertanyaan masuk). Bot membaca pelajaran di tiap balasan, dan juga menerapkannya pada pesan yang mirip.</p>
+            <p class="help" style="margin-bottom:12px" data-en="One rule per row, the way you would brief a new admin. A rule can be about tone (what to avoid, an example sentence), about what to do right away without asking, or about what a customer message means and what the bot must do then. Add an example when you have one; rules with an example also apply to similar messages. “Teach the bot” in Incoming questions adds a row here with the real conversation as its example. The bot reads all rows on every reply. Use “Try chat” to see the result.">Satu aturan per baris, seperti memberi arahan ke admin baru. Aturan bisa soal nada (hal yang harus dihindari, contoh kalimat), soal hal yang langsung dikerjakan tanpa bertanya, atau soal arti satu jenis pesan pelanggan dan yang harus dilakukan bot. Tambahkan contoh kalau ada; aturan yang punya contoh juga diterapkan pada pesan yang mirip. “Ajari bot” di Pertanyaan masuk menambahkan baris di sini dengan percakapan nyatanya sebagai contoh. Bot membaca semua baris di tiap balasan. Pakai “Coba chat” untuk melihat hasilnya.</p>
             <div class="scroll"><table class="grid" id="lessonTable"></table></div>
-            <p class="cb-acts fold-acts"><button class="btn ghost" id="addLesson" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add lesson">Tambah pelajaran</span></button></p>
+            <p class="cb-acts fold-acts"><button class="btn ghost" id="addLesson" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add rule">Tambah aturan</span></button></p>
           </div>
         </details>
         <details class="fold" id="handoff" data-remember data-toc>

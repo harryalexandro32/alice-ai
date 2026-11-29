@@ -688,52 +688,39 @@ $('addQuestion').addEventListener('click', () => {
   inputs[inputs.length - 1].focus();
 });
 
-// ---------- aturan gaya balasan ----------
-function renderRules() {
-  const list = profile.styleRules;
-  const body = el('tbody', {}, ...list.map((r, i) => {
-    // Aturan bisa panjang: kotak teks yang membungkus, bukan satu baris.
-    const box = el('textarea', { rows: Math.min(5, Math.max(2, Math.ceil((r || '').length / 90))), value: r, placeholder: T('Contoh: Pakai kalimat positif dan langsung ke inti.', 'Example: Pakai kalimat positif dan langsung ke inti.'), style: 'border:0;border-radius:0;background:transparent' });
-    box.addEventListener('input', () => { list[i] = box.value; setDirty(true, 'styleRules'); });
-    return el('tr', {}, el('td', {}, box), el('td', { className: 'act' }, xBtn(T('Hapus aturan', 'Delete rule'), () => { list.splice(i, 1); setDirty(true, 'styleRules'); renderRules(); })));
-  }));
-  if (!list.length) body.append(el('tr', {}, el('td', { colSpan: 2, style: 'padding:10px;color:var(--muted)', textContent: T('Belum ada aturan, jadi bot memakai gaya bawaannya. Tambahkan aturan di bawah.', 'No rules yet, so the bot uses its default style. Add a rule below.') })));
-  $('rules').replaceChildren(headRow([T('Aturan', 'Rule')]), body);
-}
-$('addRule').addEventListener('click', () => {
-  if (profile.styleRules.length >= 20) return toast(T('Maksimal 20 aturan.', 'At most 20 rules.'), true);
-  profile.styleRules.push('');
-  setDirty(true, 'styleRules');
-  renderRules();
-  const boxes = $('rules').querySelectorAll('textarea');
-  boxes[boxes.length - 1].focus();
-});
-
-// ---------- pelajaran dari percakapan ----------
+// ---------- aturan dan pelajaran ----------
+// Satu daftar: aturan gaya/perilaku (tanpa contoh) dan pelajaran dari
+// percakapan nyata (dengan contoh, biasanya dari "Ajari bot").
+const LESSON_MAX = 50;
 function renderLessons() {
   const list = profile.lessons || (profile.lessons = []);
   const body = el('tbody', {}, ...list.map((l, i) => {
+    // Aturan bisa panjang: kotak teks yang membungkus, bukan satu baris.
     const box = el('textarea', { rows: Math.min(5, Math.max(2, Math.ceil((l.rule || '').length / 90))), value: l.rule, maxLength: 600,
-      placeholder: T('Contoh: Kalau pelanggan menyebut jumlah orang, itu jawaban atas pertanyaan bot soal pemakaian ruangan.', 'Example: Kalau pelanggan menyebut jumlah orang, itu jawaban atas pertanyaan bot soal pemakaian ruangan.'),
+      placeholder: T('Contoh: Pakai kalimat positif dan langsung ke inti.', 'Example: Pakai kalimat positif dan langsung ke inti.'),
       style: 'border:0;border-radius:0;background:transparent' });
-    box.setAttribute('aria-label', T('Pelajaran ', 'Lesson ') + (i + 1));
+    box.setAttribute('aria-label', T('Aturan ', 'Rule ') + (i + 1));
     box.addEventListener('input', () => { l.rule = box.value; setDirty(true, 'lessons'); });
-    const ex = l.example ? el('div', { className: 'lesson-ex', textContent: T('Dari: ', 'From: ') + l.example }) : null;
-    return el('tr', {}, el('td', {}, box, ex),
-      el('td', { className: 'act' }, xBtn(T('Hapus pelajaran', 'Delete lesson'), () => { list.splice(i, 1); setDirty(true, 'lessons'); renderLessons(); })));
+    const ex = el('textarea', { rows: Math.min(4, Math.max(2, Math.ceil((l.example || '').length / 60))), value: l.example || '', maxLength: 600,
+      placeholder: T('Opsional. Contoh: Bot: "Biasanya berapa orang?" Pelanggan: "10-12 orang lah"', 'Optional. Example: Bot: "Biasanya berapa orang?" Pelanggan: "10-12 orang lah"'),
+      style: 'border:0;border-radius:0;background:transparent;font-size:12px' });
+    ex.setAttribute('aria-label', T('Contoh untuk aturan ', 'Example for rule ') + (i + 1));
+    ex.addEventListener('input', () => { l.example = ex.value; setDirty(true, 'lessons'); });
+    return el('tr', {}, el('td', {}, box), el('td', { className: 'lesson-ex' }, ex),
+      el('td', { className: 'act' }, xBtn(T('Hapus aturan', 'Delete rule'), () => { list.splice(i, 1); setDirty(true, 'lessons'); renderLessons(); })));
   }));
-  if (!list.length) body.append(el('tr', {}, el('td', { colSpan: 2, style: 'padding:10px;color:var(--muted)',
-    textContent: T('Belum ada pelajaran. Tambahkan lewat “Ajari bot” di Pertanyaan masuk, atau tulis sendiri di sini.', 'No lessons yet. Add one with “Teach the bot” in Incoming questions, or write one here.') })));
-  $('lessonTable').replaceChildren(headRow([T('Pelajaran', 'Lesson')]), body);
+  if (!list.length) body.append(el('tr', {}, el('td', { colSpan: 3, style: 'padding:10px;color:var(--muted)',
+    textContent: T('Belum ada aturan, jadi bot memakai gaya bawaannya. Tambahkan aturan di bawah, atau lewat “Ajari bot” di Pertanyaan masuk.', 'No rules yet, so the bot uses its default style. Add a rule below, or with “Teach the bot” in Incoming questions.') })));
+  $('lessonTable').replaceChildren(headRow([T('Aturan', 'Rule'), T('Contoh', 'Example')]), body);
 }
 $('addLesson').addEventListener('click', () => {
   const list = profile.lessons || (profile.lessons = []);
-  if (list.length >= 40) return toast(T('Maksimal 40 pelajaran.', 'At most 40 lessons.'), true);
+  if (list.length >= LESSON_MAX) return toast(T('Maksimal ' + LESSON_MAX + ' aturan.', 'At most ' + LESSON_MAX + ' rules.'), true);
   list.push({ rule: '', example: '' });
   setDirty(true, 'lessons');
   renderLessons();
   const boxes = $('lessonTable').querySelectorAll('textarea');
-  boxes[boxes.length - 1].focus();
+  boxes[boxes.length - 2].focus();
 });
 
 // ---------- daftar produk ----------
@@ -3030,7 +3017,7 @@ async function resolveQuestion(g, resolution, answer, buttons) {
   }
   if (resolution === 'diajarkan') {
     if (!answer.trim()) return toast(T('Tulis pelajarannya dulu.', 'Write the lesson first.'), true);
-    if (changed.has('lessons')) return toast(T('Simpan dulu perubahan di “Pelajaran dari percakapan”, lalu tambahkan pelajaran ini.', 'Save your changes in “Lessons from conversations” first, then add this lesson.'), true);
+    if (changed.has('lessons')) return toast(T('Simpan dulu perubahan di “Aturan dan pelajaran”, lalu tambahkan pelajaran ini.', 'Save your changes in “Rules and lessons” first, then add this lesson.'), true);
   }
   for (const b of buttons) b.disabled = true;
   try {
@@ -4169,7 +4156,6 @@ function renderAll() {
   renderLogo();
   renderFields();
   renderQuestions();
-  renderRules();
   renderLessons();
   renderProducts();
   renderPdfs();

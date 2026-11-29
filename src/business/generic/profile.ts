@@ -40,7 +40,6 @@ export const generic: Business = {
   catalog: [],
   notes: '',
   questions: [],
-  styleRules: [],
   lessons: [],
   advice: '',
   handoffTopics: 'harga, diskon, stok, waktu kirim, ongkir, garansi, cara bayar, alamat/kontak toko',

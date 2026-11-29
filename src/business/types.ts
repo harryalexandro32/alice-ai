@@ -71,9 +71,12 @@ export interface Product {
 }
 
 /**
- * Pelajaran dari percakapan nyata, ditulis pemilik lewat "Ajari bot" di
- * Pertanyaan yang belum terjawab: arti pesan seperti ini dan yang harus
- * dilakukan bot. Bot membacanya di tiap balasan.
+ * Satu baris di "Aturan dan pelajaran" (Cara bot bicara). Tanpa contoh: aturan
+ * gaya atau perilaku dari pemilik ("pakai kalimat positif", "jangan basa-basi").
+ * Dengan contoh: pelajaran dari percakapan nyata, biasanya lewat "Ajari bot" di
+ * Pertanyaan masuk: arti pesan seperti itu dan yang harus dilakukan bot. Bot
+ * membaca semuanya di tiap balasan; yang bercontoh juga diterapkan pada pesan
+ * yang mirip.
  */
 export interface Lesson {
   /** Kata-kata pemilik, mis. "Kalau pelanggan menyebut jumlah orang, itu jawaban atas pertanyaan kita soal pemakaian ruangan." */
@@ -161,11 +164,9 @@ export interface Business {
   /** Pertanyaan untuk memahami kebutuhan pelanggan sebelum menyarankan produk. */
   questions: string[];
   /**
-   * Aturan gaya dan cara membalas yang ditulis pemilik, satu aturan per baris
-   * ("pakai kalimat positif", "jangan basa-basi", contoh kalimat yang disukai).
+   * Aturan dan pelajaran dari pemilik (lihat Lesson). Profil lama menyimpan
+   * aturan gaya terpisah sebagai `styleRules`; business/index.ts meleburkannya.
    */
-  styleRules: string[];
-  /** Pelajaran dari percakapan nyata (lihat Lesson). */
   lessons: Lesson[];
   /**
    * True = begitu admin manusia membalas atau mengirimi seorang pelanggan dari
@@ -203,7 +204,7 @@ export interface Business {
 
 /** Kunci yang boleh diubah pemilik lewat dashboard. */
 export const EDITABLE = [
-  'brand', 'persona', 'alias', 'about', 'honorific', 'greeting', 'greetingKnown', 'leadFields', 'products', 'catalog', 'notes', 'questions', 'styleRules',
+  'brand', 'persona', 'alias', 'about', 'honorific', 'greeting', 'greetingKnown', 'leadFields', 'products', 'catalog', 'notes', 'questions',
   'lessons', 'advice', 'handoffTopics', 'handoffLabel', 'forbidPrices', 'guardCodes', 'followupClosing',
   'files', 'logo', 'stopAfterHuman', 'followupAfterHuman', 'knownAt', 'knownCount', 'recipients', 'notifyRoutes', 'settings', 'replyDelayMin', 'replyDelayMax',
 ] as const satisfies readonly (keyof Business)[];

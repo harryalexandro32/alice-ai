@@ -407,12 +407,37 @@ const PNG = Buffer.from(
       assert.equal(cfg.followupSmart, false);
       await put({ settings: {} });
 
-      // Aturan balasan dari pemilik: baris kosong dibuang, panjang dan jumlahnya dibatasi.
-      const sr = await put({ styleRules: ['  Pakai kalimat positif.  ', '', 'Langsung kirim katalog.'] });
-      assert.deepEqual(sr.body.profile.styleRules, ['Pakai kalimat positif.', 'Langsung kirim katalog.']);
-      assert.match(systemPrompt(), /ATURAN DARI PEMILIK[^\n]*\n- Pakai kalimat positif\.\n- Langsung kirim katalog\./);
-      assert.match((await put({ styleRules: Array.from({ length: 21 }, () => 'x') })).body.error, /maksimal 20/);
-      assert.match((await put({ styleRules: ['x'.repeat(401)] })).body.error, /terlalu panjang/);
+      // Aturan dan pelajaran satu daftar: baris tanpa contoh = aturan gaya, baris
+      // bercontoh = pelajaran; baris kosong dibuang, jumlahnya dibatasi.
+      const sr = await put({ lessons: [{ rule: '  Pakai kalimat positif.  ' }, { rule: '' }, { rule: 'Langsung kirim katalog.', example: '' },
+        { rule: 'Jumlah orang = jawaban soal pemakaian ruangan.', example: 'Bot: "Berapa orang?" Pelanggan: "10 orang"' }] });
+      assert.deepEqual(sr.body.profile.lessons.map((l: { rule: string }) => l.rule),
+        ['Pakai kalimat positif.', 'Langsung kirim katalog.', 'Jumlah orang = jawaban soal pemakaian ruangan.']);
+      assert.match(systemPrompt(), /ATURAN DARI PEMILIK[^\n]*\n- Pakai kalimat positif\.\n- Langsung kirim katalog\.\n\nPELAJARAN DARI PERCAKAPAN NYATA[^\n]*\n- Jumlah orang = jawaban/);
+      assert.match((await put({ lessons: Array.from({ length: 51 }, () => ({ rule: 'x' })) })).body.error, /maksimal 50/);
+      // Dashboard lama yang masih mengirim styleRules: ditolak dengan petunjuk, bukan dibuang diam-diam.
+      assert.match((await put({ styleRules: ['x'] })).body.error, /muat ulang/);
+      // Profil lama di database: styleRules menggantikan aturan bawaan, pelajaran tetap, dan hilang setelah disimpan sekali.
+      await saveProfile('gfan', { ...(await getProfile('gfan')), lessons: [{ rule: 'Sapa dengan Kak.', example: 'Bot: "Halo" Pelanggan: "hai kak"' }], styleRules: ['Selalu ramah.', ' ', 'Selalu ramah.'] });
+      assert.equal(await refreshBiz(true), true);
+      assert.deepEqual(biz.lessons, [{ rule: 'Selalu ramah.', example: '' }, { rule: 'Sapa dengan Kak.', example: 'Bot: "Halo" Pelanggan: "hai kak"' }]);
+      assert.ok(!/Pakai kalimat positif/.test(systemPrompt()), 'aturan pemilik menggantikan aturan bawaan');
+      assert.equal((await put({ lessons: biz.lessons })).status, 200);
+      assert.ok(!('styleRules' in (await getProfile('gfan'))), 'kunci lama dihapus setelah disimpan');
+      await saveProfile('gfan', { ...(await getProfile('gfan')), styleRules: ['Selalu ramah.'] });
+      assert.equal(await refreshBiz(true), true);
+      assert.equal(biz.lessons.filter((l) => l.rule === 'Selalu ramah.').length, 1, 'kunci lama yang tersisa tidak menggandakan aturan');
+      // Pelajaran yang disimpan sebelum peleburan (tanpa styleRules, tanpa penanda): aturan bawaan tetap di depan.
+      const { styleRules: _s, lessonsMerged: _m, ...pre } = (await getProfile('gfan')) as Record<string, unknown>;
+      await saveProfile('gfan', { ...pre, lessons: [{ rule: 'Sapa dengan Kak.', example: 'Bot: "Halo" Pelanggan: "hai kak"' }] });
+      assert.equal(await refreshBiz(true), true);
+      assert.deepEqual(biz.lessons.map((l) => l.rule.slice(0, 20)), ['Pakai kalimat positi', 'Jangan basa-basi, la', 'Format balasan ringk', 'Sapa dengan Kak.']);
+      // Disimpan sekali dari dashboard baru: penanda terpasang, aturan bawaan yang dihapus pemilik tidak kembali.
+      assert.equal((await put({ lessons: biz.lessons.slice(1) })).status, 200);
+      assert.equal((await getProfile('gfan')).lessonsMerged, true);
+      assert.equal(biz.lessons.length, 3);
+      assert.ok(!/Pakai kalimat positif/.test(systemPrompt()), 'aturan bawaan yang dihapus tidak kembali');
+      await put({ lessons: [] });
 
       // Salam untuk nama yang sudah diketahui harus memuat {nama}.
       assert.match((await put({ greetingKnown: 'Halo, betul?' })).body.error, /\{nama\}/);

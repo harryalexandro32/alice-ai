@@ -80,6 +80,10 @@ export function systemPrompt(extraLessons: readonly Lesson[] = []): string {
       ? ' JANGAN PERNAH menyebut nominal rupiah.'
       : '';
   const attach = biz.products.some((p) => p.photos.length || p.pdf);
+  // Satu daftar dari pemilik, dua blok di prompt: baris tanpa contoh adalah
+  // aturan gaya/perilaku; baris bercontoh adalah pelajaran dari percakapan nyata.
+  const rules = (biz.lessons ?? []).filter((l) => !l.example);
+  const learned = (biz.lessons ?? []).filter((l) => l.example);
   const sells = biz.products.some((p) => marketsOf(p).length);
   const ask = biz.questions.length
     ? `- Kalau data untuk menganalisis belum cukup, tanyakan dulu yang kurang sebelum
@@ -160,8 +164,8 @@ ATURAN JAWABAN
 - Jangan menjanjikan apa pun atas nama perusahaan, dan jangan bilang sudah
   mengirim penawaran atau dokumen${attach ? ' selain lampiran yang kamu isi di "photos"/"docs"' : ''}.
 ${(biz.extraRules ?? []).map((r) => `- ${r}`).join('\n')}${
-    biz.styleRules.length ? `\n\nATURAN DARI PEMILIK (ikuti; ini cara bisnis ini ingin kamu membalas)\n${biz.styleRules.map((r) => `- ${r}`).join('\n')}` : ''
-  }${lessonsText([...(biz.lessons ?? []), ...extraLessons])}
+    rules.length ? `\n\nATURAN DARI PEMILIK (ikuti; ini cara bisnis ini ingin kamu membalas)\n${rules.map((l) => `- ${l.rule.replace(/\s*\n\s*/g, ' ')}`).join('\n')}` : ''
+  }${lessonsText([...learned, ...extraLessons])}
 
 MEMBERI REKOMENDASI
 - Kalau pelanggan menceritakan kebutuhannya (ruangan, ukuran, pemakaian),
