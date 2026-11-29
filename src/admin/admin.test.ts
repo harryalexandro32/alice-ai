@@ -626,7 +626,7 @@ const PNG = Buffer.from(
       assert.deepEqual([r0.status, r0.headers.get('location')], [302, '/login'], 'tanpa sesi: ke halaman masuk');
       const r1 = await page('/');
       assert.deepEqual([r1.status, r1.headers.get('location')], [302, '/gfan'], 'proyek aktif yang pertama');
-      for (const path of ['/gfan', '/gfan/conversations', '/gfan/conversations/%2B6281211110001', '/gfan/knowledge/behavior', '/gfan/knowledge/products',
+      for (const path of ['/gfan', '/gfan/conversations', '/gfan/conversations/%2B6281211110001', '/gfan/knowledge/behavior', '/gfan/knowledge/products', '/gfan/knowledge/questions',
         '/gfan/knowledge/brochures', '/gfan/settings', '/gfan/settings/whatsapp',
         '/gfan/settings/notifications', '/gfan/settings/advanced', '/gfan/conversations/', '/gfan/orders', '/gfan/settings/marketplace']) {
         const r = await page(path, false);
