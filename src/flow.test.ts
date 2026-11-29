@@ -64,7 +64,7 @@ const R = (
 ): BrainResult => ({ reply, fields, intent, photos, docs, buy, summary });
 
 const SEED_PRODUCTS = biz.products;
-const SEED_RULES = biz.styleRules;
+const SEED_RULES = biz.lessons;
 
 async function fresh(): Promise<void> {
   await clearDb();
@@ -98,7 +98,7 @@ async function fresh(): Promise<void> {
   cfg.llmVision = true;
   cfg.sttApiKey = '';
   cfg.sttBaseUrl = '';
-  biz.styleRules = SEED_RULES;
+  biz.lessons = SEED_RULES;
   biz.knownAt = 0;
   // Variasi salam dibuat tetap: tanpa nama, bentuk "Halo, selamat …".
   setGreetingRandom(() => 0.9);
@@ -1127,10 +1127,10 @@ const tests: [string, () => Promise<void>][] = [
   ['aturan balasan dari pemilik masuk ke prompt; lampiran dikirim tanpa minta izin', async () => {
     assert.match(systemPrompt(), /ATURAN DARI PEMILIK[^\n]*\n- Pakai kalimat positif[\s\S]*airflow specialist[\s\S]*\n- Jangan basa-basi[\s\S]*\n- Format balasan ringkas/);
     assert.match(systemPrompt(), /tiap pilihan jadi bloknya sendiri/);
-    biz.styleRules = ['Selalu tutup dengan "Salam sejuk dari kami".'];
+    biz.lessons = [{ rule: 'Selalu tutup dengan "Salam sejuk dari kami".', example: '' }];
     assert.match(systemPrompt(), /ATURAN DARI PEMILIK[^\n]*\n- Selalu tutup dengan "Salam sejuk dari kami"\./);
     assert.ok(!/airflow specialist/.test(systemPrompt()), 'aturan pemilik menggantikan bawaan, bukan menumpuk');
-    biz.styleRules = [];
+    biz.lessons = [];
     assert.ok(!/ATURAN DARI PEMILIK/.test(systemPrompt()), 'tanpa aturan, bagiannya tidak ada');
     assert.match(systemPrompt(), /Jangan\s+menawarkannya dulu/);
     assert.match(systemPrompt(), /minta foto tetapi kolom Foto produk itu "-" sedangkan PDF-nya\s+ada: langsung lampirkan PDF-nya/);
