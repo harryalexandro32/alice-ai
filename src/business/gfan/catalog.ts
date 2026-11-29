@@ -230,7 +230,9 @@ export const SERIES: Series[] = [
       'Semua model berputar 2900 r/min. Daya 0,2–0,55 kW. Kebisingan 50–69 dB(A).',
       'GZ-200 dan GZ-250 memakai 220 V/50 Hz (satu fasa); GZ-300 memakai 380 V/50 Hz (tiga fasa).',
       'Gambar dimensi ada di katalognya; angkanya tidak dimuat di sini.',
-      'Di price list jet fan (Agustus 2026), GZ-300 ditulis sebagai GZ-315; spesifikasinya sama (3000 m³/h, 0,55 kW, 220/380 V).',
+      'Di price list jet fan (12 Agustus 2026), GZ-300 ditulis sebagai GZ-315; spesifikasinya sama (3000 m³/h, 0,55 kW, 220/380 V).',
+      'Nama tipe di price list memakai air volume-nya: "Jet Fan GZ-1360 CMH 0,12 kW" = GZ-200, "Jet Fan GZ-1998 CMH 0,21 kW" = GZ-250, "Jet Fan GZ-3000 CMH 0,55 kW" = GZ-300. Kalau pelanggan menyebut GZ-1360, GZ-1998, atau GZ-3000, itu model yang sama.',
+      'Daya GZ-200: brosur dan kolom daya price list menulis 0,2 kW; nama tipenya di price list menulis 0,12 kW (kemungkinan salah ketik). Pakai 0,2 kW.',
     ],
     tables: [
       {
@@ -294,13 +296,16 @@ export function catalogText(): string {
  * "GZ-400" sama-sama tertangkap. "GFC Series" tanpa angka tidak dianggap kode.
  * Kode air cooler ditulis dengan dua tanda hubung (GAC-10-A); ejaan "GAC10A"
  * atau "GAC-10A" dirapikan dulu. Kode MHB-… (salah cetak di brosur lama) tetap
- * tertangkap dan ditolak, supaya bot tidak memakainya.
+ * tertangkap dan ditolak, supaya bot tidak memakainya. Nama jet fan dari price
+ * list (GZ-315, GZ-1360/1998/3000 CMH) dibaca sebagai model brosurnya.
  */
+const JET_FAN_ALIAS: Record<string, string> = { 'GZ-1360': 'GZ-200', 'GZ-1998': 'GZ-250', 'GZ-3000': 'GZ-300', 'GZ-315': 'GZ-300' };
 export function unknownModels(text: string): string[] {
   const found = text.toUpperCase().match(/\b(?:GFC|GFAF|GAI|GZ|MHB|GAC)[-\s]?\d[0-9A-Z-]*/g) ?? [];
   return found
     .map((m) => m.replace(/\s+/g, '').replace(/-+$/, ''))
     .map((m) => (/^(GFAF|GAI|GZ)\d/.test(m) ? m.replace(/^(GFAF|GAI|GZ)/, '$1-') : m))
     .map((m) => m.replace(/^(MHB|GAC)-?(\d+)-?([A-Z])$/, '$1-$2-$3'))
+    .map((m) => JET_FAN_ALIAS[m] ?? m)
     .filter((m) => !MODEL_CODES.has(m));
 }
