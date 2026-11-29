@@ -58,6 +58,11 @@ export const generic: Business = {
   logo: '',
   replyDelayMin: 8,
   replyDelayMax: 30,
+  emojiMode: 'some',
+  emojiSet: '🙏🏻 ☺️',
+  replyLines: 10,
+  replyWords: 15,
+  texts: {},
 
   evalCases: [
     { q: 'harganya berapa?', intent: 'handoff' },

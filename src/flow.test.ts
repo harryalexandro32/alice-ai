@@ -24,7 +24,7 @@ import { clearDb, openDb } from './db';
 import { ensureProject } from './db/seed';
 import { setDefaultProject } from './project';
 import { getContact, getOrder, listHandoffs, outboxAdd, outboxPending, outboxState, pendingReplies, recentAlerts, recentMessages, releaseToBot, setBotOff, setOrderContact, updateContact, updateProject, importContact, upsertOrderRow } from './store';
-import { followupEmoji, handoffText, hasEmoji, NON_TEXT, noDash, followupText, humanFollowupText, oneEmoji, OPT_OUT_ACK, paceEmoji, PRAY, sameText } from './texts';
+import { followupEmoji, handoffText, hasEmoji, nonText, noDash, followupText, humanFollowupText, oneEmoji, optOutAck, paceEmoji, PRAY, sameText } from './texts';
 
 // Nilai bibit dibaca sebelum database dibuka: dari bibit gfan, tanpa database.
 setDefaultProject(seedCtx('gfan'));
@@ -504,12 +504,12 @@ const tests: [string, () => Promise<void>][] = [
     assert.equal(sent.length, n, 'stiker tidak dibalas');
     assert.equal(sales.length, 0);
     await media('foto');
-    assert.match(sent.at(-1)!, /foto-nya sudah kami terima/);
+    assert.match(sent.at(-1)!, /foto-nya sudah saya terima/);
     assert.match(sales[0]!, /Kirim foto/);
     assert.equal((await getContact(A))?.needs_sales, 1);
     assert.equal(brainCalls.length, 0, 'foto tanpa keterangan tidak memanggil LLM');
     await media('foto');
-    assert.equal(sent.filter((t) => /foto-nya sudah kami terima/.test(t)).length, 1, 'foto beruntun tidak dijawab berulang');
+    assert.equal(sent.filter((t) => /foto-nya sudah saya terima/.test(t)).length, 1, 'foto beruntun tidak dijawab berulang');
     await media('suara');
     assert.match(sent.at(-1)!, /pesan suaranya/);
     // Foto DENGAN keterangan: keterangannya dijawab, dan LLM tahu ada foto yang tidak bisa dilihatnya.
@@ -542,7 +542,7 @@ const tests: [string, () => Promise<void>][] = [
     const n = brainCalls.length;
     await photo(null, async () => { throw new Error('unduh gagal'); });
     assert.equal(brainCalls.length, n, 'tanpa foto dan tanpa teks, LLM tidak dipanggil');
-    assert.match(sent.at(-1)!, /foto-nya sudah kami terima/);
+    assert.match(sent.at(-1)!, /foto-nya sudah saya terima/);
     assert.match(sales.at(-1)!, /Kirim foto/);
     cfg.llmVision = false;
     let asked = 0;
@@ -876,7 +876,7 @@ const tests: [string, () => Promise<void>][] = [
     const alerts = (await recentAlerts(50)).length;
     sent = [];
     await say('Stop!');
-    assert.deepEqual(sent, [OPT_OUT_ACK], 'jawaban tetap, tanpa LLM');
+    assert.deepEqual(sent, [optOutAck()], 'jawaban tetap, tanpa LLM');
     assert.equal(brainCalls.length, 0);
     let c = await getContact(A);
     assert.equal(c?.opted_out_at, T0);
@@ -919,7 +919,7 @@ const tests: [string, () => Promise<void>][] = [
     assert.equal(await holdReason(A, now()), 'berhenti');
     setNow(wib(11, 7, 1));
     assert.equal(await runDeferred(), 1);
-    assert.deepEqual(sent, [OPT_OUT_ACK], 'tanpa salam, hanya jawaban berhenti');
+    assert.deepEqual(sent, [optOutAck()], 'tanpa salam, hanya jawaban berhenti');
     assert.equal(await runDeferred(), 0);
     assert.equal(sent.length, 1);
   }],
@@ -1208,7 +1208,7 @@ const tests: [string, () => Promise<void>][] = [
     assert.equal((await getContact(SALES)), undefined);
     await say(null);
     await say(null);
-    assert.deepEqual(sent.slice(1), [NON_TEXT], 'pemberitahuan tidak diulang');
+    assert.deepEqual(sent.slice(1), [nonText()], 'pemberitahuan tidak diulang');
   }],
 
   ['mode uji ONLY_NUMBERS: nomor lain tidak dibalas dan tidak dicatat', async () => {
@@ -1701,6 +1701,35 @@ const tests: [string, () => Promise<void>][] = [
     assert.equal(paceEmoji('Boleh 🙏🏻', ['Halo 🙏🏻']), 'Boleh 🙏🏻', 'baru satu pesan bot: boleh');
     assert.equal(paceEmoji('Kipas GFAN® 16 inci, harga ↔ stok ✅', ['Halo 🙏', 'Siap ☺️']), 'Kipas GFAN® 16 inci, harga ↔ stok', 'tanda ® dan panah bukan emoji');
     assert.equal(followupEmoji('Halo Pak, jadi yang mana?'), `Halo Pak, jadi yang mana? ${PRAY}`);
+    // Kebijakan emoji dari profil: sering = boleh tiap balasan; tidak pernah = dibuang semua.
+    biz.emojiMode = 'often';
+    assert.equal(paceEmoji('Terima kasih 🙏🏻 Kami cek dulu ya', ['Halo 🙏🏻', 'Siap ☺️']), 'Terima kasih 🙏🏻 Kami cek dulu ya');
+    biz.emojiMode = 'off';
+    assert.equal(paceEmoji('Terima kasih 🙏🏻 Kami cek dulu ya', []), 'Terima kasih. Kami cek dulu ya');
+    assert.equal(paceEmoji('🙏🏻', []), '🙏🏻', 'balasan yang hanya emoji tetap terkirim');
+    assert.equal(followupEmoji('Halo Pak 😊 jadi yang mana?'), 'Halo Pak jadi yang mana?');
+    assert.match(systemPrompt(), /Jangan memakai emoji sama sekali/);
+    biz.emojiMode = 'some';
+    biz.emojiSet = '👍 🙂';
+    assert.match(systemPrompt(), /hanya dari daftar ini: 👍 🙂\./);
+    assert.ok(!/untuk terima kasih, maaf/.test(systemPrompt()), 'petunjuk 🙏🏻/☺️ hanya kalau keduanya dipakai');
+    assert.equal(followupEmoji('Halo Pak, jadi yang mana?'), 'Halo Pak, jadi yang mana? 👍', 'emoji pertama dari daftar');
+    biz.emojiSet = '🙏🏻 ☺️';
+    assert.match(systemPrompt(), /hanya dari daftar ini: 🙏🏻 ☺️\. 🙏🏻 untuk terima kasih/);
+    // Panjang balasan dari profil.
+    biz.replyLines = 6;
+    biz.replyWords = 12;
+    assert.match(systemPrompt(), /maksimal sekitar 6 baris\s+pendek, tiap baris paling banyak sekitar 12 kata/);
+    biz.replyLines = 10;
+    biz.replyWords = 15;
+    // Kalimat tetap dari profil, dengan penandanya; kotak kosong = bawaan.
+    biz.texts = { handoff: 'Siap {sapaan}, saya tanyakan dulu ke gudang {merek}.', humanFollowup: 'Halo {nama}, ada lagi yang bisa dibantu?' };
+    assert.equal(handoffText(), 'Siap Bapak/Ibu, saya tanyakan dulu ke gudang GFAN Indonesia.');
+    assert.equal(humanFollowupText('Pak Adi'), 'Halo Pak Adi, ada lagi yang bisa dibantu?');
+    assert.equal(humanFollowupText(null), 'Halo Bapak/Ibu, ada lagi yang bisa dibantu?', 'tanpa nama: sapaan');
+    assert.equal(nonText(), 'Mohon maaf, boleh diketik saja pertanyaannya? 🙏🏻 Biar bisa langsung saya bantu.', 'kunci yang kosong memakai bawaan');
+    biz.texts = {};
+    assert.equal(handoffText(), 'Baik Bapak/Ibu, saya cek dulu ya. Nanti saya infokan lagi di sini 🙏🏻');
     assert.equal(followupEmoji('Halo Pak 😊 jadi yang mana? 🙏'), 'Halo Pak jadi yang mana? 😊', 'emoji pertama pindah ke akhir');
     assert.match(systemPrompt(), /Emoji boleh, tapi tidak di setiap balasan/);
 
@@ -1735,9 +1764,9 @@ const tests: [string, () => Promise<void>][] = [
     assert.equal(none('Baik 🙏\n\nKota mana?'), 'Baik\n\nKota mana?');
     assert.equal(none('Baik\n\n🙏\n\nKota mana?'), 'Baik\n\nKota mana?');
     // Kalimat tetap lama (🙏 polos) dikenali sama dengan yang baru.
-    assert.ok(sameText(NON_TEXT.replace(PRAY, '🙏'), NON_TEXT));
-    assert.ok(!sameText(null, NON_TEXT));
-    assert.ok(!sameText(OPT_OUT_ACK, NON_TEXT));
+    assert.ok(sameText(nonText().replace(PRAY, '🙏'), nonText()));
+    assert.ok(!sameText(null, nonText()));
+    assert.ok(!sameText(optOutAck(), nonText()));
 
     // Dua dari tiga: salam pembuka dan balasan pertama memakai emoji, jadi
     // balasan ketiga tanpa emoji; sesudah itu boleh lagi.
@@ -1756,8 +1785,8 @@ const tests: [string, () => Promise<void>][] = [
     await say('sama-sama');
     assert.deepEqual(sent.slice(5), [PRAY], 'balasan hanya emoji tidak menjadi kalimat cadangan');
 
-    // Setelah deploy: NON_TEXT lama dengan 🙏 polos tidak dikirim ulang.
-    await updateContact(A, { last_out_text: NON_TEXT.replace(PRAY, '🙏') });
+    // Setelah deploy: nonText() lama dengan 🙏 polos tidak dikirim ulang.
+    await updateContact(A, { last_out_text: nonText().replace(PRAY, '🙏') });
     await say(null);
     assert.equal(sent.length, 6, 'pemberitahuan lama tidak diulang');
   }],

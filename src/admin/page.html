@@ -351,6 +351,22 @@
             <p class="cb-acts fold-acts"><button class="btn ghost" id="addLesson" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add rule">Tambah aturan</span></button></p>
           </div>
         </details>
+        <details class="fold" id="voice" data-remember data-toc>
+          <summary><span data-en="Writing style and fixed sentences">Gaya tulisan dan kalimat tetap</span></summary>
+          <div class="fold-body">
+            <div class="row">
+              <label class="f"><span data-en="Emoji">Emoji</span><select data-key="emojiMode"><option value="off" data-en="Never">Tidak pernah</option><option value="some" data-en="Sometimes (default)">Kadang (bawaan)</option><option value="often" data-en="Often">Sering</option></select><small data-en="Sometimes: at most one emoji at the end of a sentence, and none when the two previous bot replies both had one. Often: at most one in every reply.">Kadang: paling banyak satu emoji di akhir kalimat, dan tidak ada kalau dua balasan bot sebelumnya sama-sama beremoji. Sering: paling banyak satu di tiap balasan.</small></label>
+              <label class="f"><span data-en="Allowed emoji">Emoji yang boleh</span><input type="text" data-key="emojiSet"><small data-en="Separated by spaces, up to 6. The first one is used in fixed follow-up sentences.">Dipisah spasi, paling banyak 6. Yang pertama dipakai di kalimat follow-up tetap.</small></label>
+            </div>
+            <div class="row">
+              <label class="f"><span data-en="Reply length: lines">Panjang balasan: baris</span><input type="number" min="3" max="40" data-key="replyLines"><small data-en="About how many short lines a reply may have (3 to 40).">Kira-kira berapa baris pendek dalam satu balasan (3 sampai 40).</small></label>
+              <label class="f"><span data-en="Words per line">Kata per baris</span><input type="number" min="5" max="40" data-key="replyWords"><small data-en="About how many words per line (5 to 40).">Kira-kira berapa kata per baris (5 sampai 40).</small></label>
+            </div>
+            <div class="sub" data-en="Fixed sentences">Kalimat tetap</div>
+            <p class="help" style="margin-bottom:8px" data-en="Sentences the bot sends without the LLM. Leave a box empty to use the default sentence (shown in grey). Placeholders: {sapaan} the honorific, {nama} the customer's name, {merek} the business name, {data} the data asked for, {jenis} the kind of attachment.">Kalimat yang dikirim bot tanpa LLM. Kosongkan kotaknya untuk memakai kalimat bawaan (tampil abu-abu). Penanda: {sapaan} sapaan, {nama} nama pelanggan, {merek} nama bisnis, {data} data yang diminta, {jenis} jenis kiriman.</p>
+            <div id="fixedTexts"></div>
+          </div>
+        </details>
         <details class="fold" id="handoff" data-remember data-toc>
           <summary><span data-en="What a human must answer">Yang harus dijawab manusia</span></summary>
           <div class="fold-body">
