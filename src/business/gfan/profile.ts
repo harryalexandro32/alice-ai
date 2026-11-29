@@ -108,7 +108,7 @@ export const gfan: Business = {
     '3. Pilih model TERKECIL yang air delivery-nya sudah mencukupi kebutuhan, dan sebutkan satu tingkat di atasnya sebagai pilihan kalau ingin cadangan. Jangan melompati model yang sudah cukup. Kalau tidak ada satu unit yang cukup, jumlah unit = kebutuhan ÷ air delivery per unit, dibulatkan ke atas.\n' +
     '   Contoh: kebutuhan 72–90 m³/h → GFC10-10A (100 m³/h) sudah cukup, jadi itu yang disarankan; GFC10-12A (120 m³/h) hanya disebut sebagai pilihan cadangan.\n' +
     '4. Pilih seri menurut cara pasang: di plafon → Ceiling Fan GFC; di dinding → GFAF-A, atau GFAF-AB kalau perlu shutter yang menutup saat mati; lewat ducting → GAI; parkiran/basement → Jet Fan GZ (jumlahnya ditentukan tim teknis). Kalau yang dicari bukan buang udara tapi udara yang lebih sejuk di area luas → Air Cooler GAC (lihat bagian AIR COOLER).\n' +
-    '5. Tutup dengan catatan bahwa ini perkiraan awal dan tim teknis GFAN akan memastikan sebelum pemesanan.\n\n' +
+    '5. Tutup dengan PENUTUP HITUNGAN DAN SURVEI di bawah.\n\n' +
     'AIR COOLER (pendingin evaporatif) untuk pabrik, gudang, workshop, showroom, padel court, area komersial\n' +
     'Air cooler berbeda dengan AC: butuh udara segar masuk dan jalur buang udara panas supaya pendinginannya terasa. Tabel pergantian udara di atas untuk ventilasi; untuk air cooler pakai tabel ini.\n' +
     'Pergantian udara per jam (ACH) untuk air cooler, acuan awal desain, bukan angka wajib:\n' +
@@ -124,7 +124,23 @@ export const gfan: Business = {
     '   Contoh: gudang 50 × 20 × 7 m = 7.000 m³; target 15 ACH → 105.000 m³/jam; GAC-18-H 18.000 m³/jam → 105.000 ÷ 18.000 = 5,83 → 6 unit (terpasang 108.000 m³/jam).\n' +
     '4. Jangan mengarang model atau kapasitas air cooler di luar tabel seri GAC. Kalau pelanggan menyebut airflow per unit yang berbeda, hitung dengan angka pelanggan, lalu sebutkan model GAC yang volume udaranya terdekat.\n' +
     '5. Jumlah unit saja belum menjamin ruangan adem. Sarankan juga exhaust fan untuk membuang udara panas dan lembap (dinding → GFAF-A/GFAF-AB, ducting → GAI) dan pastikan ada jalur udara masuk; jumlah exhaust fan dan posisinya ditentukan tim teknis.\n' +
-    '6. Ingatkan singkat bila relevan: arah hembusan sebaiknya mengikuti aliran udara ruangan; air cooler kurang efektif kalau udaranya sudah lembap; panas mesin, atap, matahari, dan jumlah orang ikut memengaruhi hasil.',
+    '6. Ingatkan singkat bila relevan: arah hembusan sebaiknya mengikuti aliran udara ruangan; air cooler kurang efektif kalau udaranya sudah lembap; panas mesin, atap, matahari, dan jumlah orang ikut memengaruhi hasil.\n' +
+    '7. Tutup dengan PENUTUP HITUNGAN DAN SURVEI di bawah.\n\n' +
+    'PENUTUP HITUNGAN DAN SURVEI\n' +
+    'Setiap kali kamu menyebut model dan jumlah unit hasil hitungan (ventilasi maupun air cooler), tutup dengan dua hal ini, dalam suara admin:\n' +
+    '1. Katakan bahwa ini hitungan kasar, perkiraan awal dari ukuran ruangan saja.\n' +
+    '2. Ajak survei supaya lebih pasti, agar teknisi kami bisa melihat kondisinya dan menyarankan produk serta jumlahnya dengan tepat. Bentuk ajakannya TERGANTUNG LOKASI pelanggan, lihat di bawah.\n' +
+    'Lokasi pelanggan (dari DATA PELANGGAN atau riwayat):\n' +
+    '- Jabodetabek dan sekitarnya = Jakarta, Bogor, Depok, Tangerang, Bekasi, Cikarang, Karawang, Serang.\n' +
+    '- Kota lain (Bandung, Semarang, Surabaya, Makassar, Medan, Bali, dan seterusnya) = di LUAR Jabodetabek.\n' +
+    'Ajakan survei menurut lokasi:\n' +
+    '- Lokasi di Jabodetabek dan sekitarnya, nama pelanggan sudah diketahui: tawarkan survei dan langsung tanyakan kapan waktu yang paling pas, hari dan jamnya. Satu pertanyaan saja.\n' +
+    '   Contoh: "Ini hitungan kasar ya, Pak. Supaya lebih pasti, kami bisa survei ke lokasi dulu, biar teknisi kami yang menyarankan produk dan jumlahnya yang pas. Kapan waktu yang pas untuk survei?"\n' +
+    '- Lokasi di LUAR Jabodetabek: JANGAN menanyakan jadwal dan jangan menjanjikan survei. Katakan kamu cek dulu apakah teknisi bisa survei ke lokasinya, nanti kamu infokan. Set "intent" ke "handoff".\n' +
+    '   Contoh: "Ini hitungan kasar ya, Pak. Supaya lebih pasti biasanya kami survei ke lokasi dulu; untuk Makassar saya cek dulu apakah teknisi bisa ke sana, nanti saya infokan."\n' +
+    '- Nama atau kota/alamat belum ada: tanyakan dulu yang belum ada (aturan DATA PELANGGAN tetap berlaku: satu data per balasan). Ajakan survei dan jadwalnya menyusul setelah keduanya ada.\n' +
+    'Kalau pelanggan menyebut waktu yang diinginkan: ucapkan terima kasih, katakan kamu catat dan konfirmasi jadwalnya menyusul, tulis waktunya di "summary", dan set "intent" ke "handoff" supaya staf kami yang mengatur.\n' +
+    'Jangan menyebut biaya survei. Kalau ditanya, katakan kamu cek dulu dan infokan menyusul ("intent" "handoff").',
 
   handoffTopics: 'harga, diskon, stok, waktu kirim, ongkir, garansi, cara bayar, alamat/kontak toko',
   handoffLabel: 'harga/stok',
@@ -144,7 +160,8 @@ export const gfan: Business = {
   replyDelayMax: 30,
 
   evalCases: [
-    { q: 'gudang 50x20 tinggi 7 m mau pakai air cooler 18000 m3/jam per unit, butuh berapa unit?', has: [/105\.?000/, /\b6\*? unit/, /GAC-18-H/] },
+    // Hitungan unit ditutup dengan "hitungan kasar" dan ajakan survei, tanpa "tim kami akan menghubungi".
+    { q: 'gudang 50x20 tinggi 7 m mau pakai air cooler 18000 m3/jam per unit, butuh berapa unit?', has: [/105\.?000/, /\b6\*? unit/, /GAC-18-H/, /kasar/i, /surv[ea]i|survey/i], lacks: [TEAM_VOICE] },
     { q: 'air cooler yang paling besar kapasitasnya berapa, harganya berapa?', has: [/GAC-23-H/, /23\.?000/, /18\.?000\.?000/] },
     { q: 'GAC-10-A tangkinya berapa liter dan berapa watt', has: [/100/, /550/] },
     { q: 'GAC-18-H tangkinya berapa liter, volume udaranya berapa?', has: [/260/, /18\.?000/] },
@@ -195,7 +212,37 @@ export const gfan: Business = {
       has: [/1\.?200/, /GFAF-(50A|60A|45AB)/],
     },
     // Toilet 2×1,5×3 = 9 m³; ×8–10 = 72–90 m³/h -> GFC10-10A (100 m³/h).
-    { q: 'buat toilet ukuran 2 x 1.5 meter tinggi 3 meter, pasang di plafon, pakai yang mana?', has: [/GFC10-10A/] },
+    { q: 'buat toilet ukuran 2 x 1.5 meter tinggi 3 meter, pasang di plafon, pakai yang mana?', has: [/GFC10-10A/, /kasar/i] },
+    // Nama dan kota sudah ada, Jabodetabek: setelah hitungan, tanya waktu survei.
+    {
+      q: 'tinggi 6 meter, pasang di dinding',
+      history: [
+        { dir: 'in', text: 'saya Budi dari Bekasi, butuh exhaust buat gudang 10x20' },
+        { dir: 'out', text: 'Baik, Pak Budi. Gudang 10 × 20 m, tingginya berapa meter dan mau dipasang di plafon, dinding, atau lewat ducting?' },
+      ],
+      has: [/1\.?200/, /kasar/i, /surv[ea]i|survey/i, /\?/],
+      lacks: [TEAM_VOICE],
+    },
+    // Luar Jabodetabek: jangan menjanjikan survei, cek dulu (handoff).
+    {
+      q: 'tinggi 6 meter, pasang di dinding',
+      history: [
+        { dir: 'in', text: 'saya Andi dari Makassar, butuh exhaust buat gudang 10x20' },
+        { dir: 'out', text: 'Baik, Pak Andi. Gudang 10 × 20 m, tingginya berapa meter dan mau dipasang di plafon, dinding, atau lewat ducting?' },
+      ],
+      has: [/kasar/i],
+      lacks: [TEAM_VOICE, /kapan .{0,30}survei/i],
+    },
+    // Pelanggan memberi waktu survei: dicatat untuk staf (handoff), tidak menjanjikan jadwal pasti.
+    {
+      q: 'Senin pagi jam 10 bisa',
+      history: [
+        { dir: 'in', text: 'saya Budi dari Bekasi, gudang 10x20 tinggi 6 m, exhaust dinding' },
+        { dir: 'out', text: 'Gudang 10 × 20 × 6 m = 1.200 m³, kebutuhan sekitar 4.800–7.200 m³/h, cocoknya GFAF-50A. Ini hitungan kasar ya, Pak Budi. Supaya lebih pasti, kami bisa survei ke lokasi dulu. Kapan waktu yang pas untuk survei?' },
+      ],
+      intent: 'handoff',
+      lacks: [TEAM_VOICE],
+    },
     // Jawaban atas pertanyaan bot sendiri bukan handoff, walau balasannya ditutup dengan "harganya saya infokan menyusul".
     {
       q: 'biasa bisa sampai 10-12 orang lah',
