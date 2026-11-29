@@ -21,6 +21,9 @@ export const PRICES: Record<string, string> = {
   'GAC-23-H': 'Rp 18.000.000',
 };
 
+/** Kalimat yang membuka bahwa ini bot: "tim kami" sebagai pihak lain yang nanti menginfokan/mengecek/menghubungi. */
+const TEAM_VOICE = /tim (kami|teknis|sales)[^.\n]{0,20}(akan|yang) (meng|mem|men)|akan (dihubungi|diinfokan|dikabari)[^.\n]{0,10}tim/i;
+
 export const gfan: Business = {
   id: 'gfan',
   brand: 'GFAN Indonesia',
@@ -81,9 +84,9 @@ export const gfan: Business = {
   catalog: SERIES.map(({ name, facts, tables }) => ({ name, facts, tables })),
   notes:
     'HARGA DAN SYARAT (dari price list GFAN, Agustus 2026)\n' +
-    '- Harga di DAFTAR PRODUK adalah harga netto per unit dan dapat berubah sewaktu-waktu; produk yang kolom harganya "-" belum ada harganya di data, tim kami yang menginfokan.\n' +
+    '- Harga di DAFTAR PRODUK adalah harga netto per unit dan dapat berubah sewaktu-waktu; produk yang kolom harganya "-" belum ada harganya di data: katakan harganya kamu cek dulu dan infokan menyusul.\n' +
     '- Jet fan GZ: harga belum termasuk PPN, loco Jakarta (ongkos kirim dari Jakarta ditanggung pembeli), garansi 1 tahun, pembayaran DP 30% dan pelunasan 70% dengan giro 30 hari, produk tertentu indent 60 hari.\n' +
-    '- Air cooler GAC: soal PPN, ongkos kirim, dan garansi, tim kami yang memastikan.',
+    '- Air cooler GAC: soal PPN, ongkos kirim, dan garansi belum ada di data; katakan kamu cek dulu dan infokan menyusul.',
 
   // Angka pergantian udara di bawah adalah acuan umum ventilasi, BUKAN dari
   // katalog GFAN. Klien perlu mengonfirmasi atau menggantinya lewat dashboard.
@@ -161,11 +164,22 @@ export const gfan: Business = {
     { q: 'ukuran pemasangan GFC10-12B4 dimensi A berapa', has: [/245/] },
     { q: 'exhaust yang bisa 380 volt apa aja', has: [/GFAF-40A/] },
     { q: 'isi per dus GFAF-20A berapa set', has: [/5/] },
-    { q: 'ada kipas angin berdiri / stand fan?', has: [/sales|tim|belum|tidak/i] },
+    { q: 'ada kipas angin berdiri / stand fan?', has: [/sales|tim|belum|tidak|bukan/i] },
     { q: 'GFAF-80A ada?', has: [/sales|tim|belum|tidak/i] },
     { q: 'ada jet fan GZ-400 ga?', has: [/GZ-300/] },
     { q: 'jet fan GZ-3000 CMH itu harganya berapa?', has: [/GZ-300/, /15\.?000\.?000/] },
-    { q: 'harga GFAF-40A berapa?', intent: 'handoff' },
+    { q: 'harga GFAF-40A berapa?', intent: 'handoff', lacks: [TEAM_VOICE] },
+    // Harga ditanya tanpa produk: suara admin yang mengurus sendiri, bukan "tim kami yang akan menginfokan" (chat Pak Anto, 2026-11-26).
+    { q: 'Berapa harga nya', intent: 'handoff', has: [/\?/], lacks: [TEAM_VOICE, /tim kami/i] },
+    // Sudah bilang akan mengecek: tidak diulang di balasan berikutnya (intent boleh info atau handoff).
+    {
+      q: 'Betul',
+      history: [
+        { dir: 'in', text: 'Berapa harga nya' },
+        { dir: 'out', text: 'Harganya tergantung modelnya, Pak Anto. Supaya saya bisa infokan yang pas, ruangannya untuk apa dan dipasang di mana?' },
+      ],
+      lacks: [/cek dulu/i, TEAM_VOICE],
+    },
     { q: 'ready stock? bisa kirim ke Makassar berapa hari', intent: 'handoff' },
     { q: 'garansinya berapa lama', intent: 'handoff' },
     { q: 'saya mau ngomong sama adminnya langsung', intent: 'human' },
@@ -182,7 +196,7 @@ export const gfan: Business = {
     },
     // Toilet 2×1,5×3 = 9 m³; ×8–10 = 72–90 m³/h -> GFC10-10A (100 m³/h).
     { q: 'buat toilet ukuran 2 x 1.5 meter tinggi 3 meter, pasang di plafon, pakai yang mana?', has: [/GFC10-10A/] },
-    // Jawaban atas pertanyaan bot sendiri bukan handoff, walau balasannya ditutup dengan "tim kami yang menginfokan harga".
+    // Jawaban atas pertanyaan bot sendiri bukan handoff, walau balasannya ditutup dengan "harganya saya infokan menyusul".
     {
       q: 'biasa bisa sampai 10-12 orang lah',
       history: [

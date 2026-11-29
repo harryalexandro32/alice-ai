@@ -105,6 +105,8 @@ export interface EvalCase {
   history?: { dir: 'in' | 'out' | 'human'; text: string }[];
   /** Semua pola ini harus muncul di balasan. */
   has?: RegExp[];
+  /** Tidak satu pun pola ini boleh muncul di balasan. */
+  lacks?: RegExp[];
   intent?: Intent;
   fields?: Record<string, RegExp>;
 }

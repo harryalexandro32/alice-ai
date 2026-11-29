@@ -1140,6 +1140,20 @@ const tests: [string, () => Promise<void>][] = [
     assert.match(systemPrompt(), /"handoff" HANYA kalau pesan terbaru pelanggan menanyakan[\s\S]*BUKAN handoff[\s\S]*Jawaban pelanggan atas pertanyaanmu sendiri/);
   }],
 
+  // Chat Pak Anto (2026-11-26): "Untuk harga, tim kami yang akan menginfokan langsung ya"
+  // membuka bahwa pelanggan bicara dengan bot. Bot bicara sebagai admin yang mengurus sendiri.
+  ['bot bicara sebagai admin yang mengurus sendiri, bukan "tim kami" sebagai pihak lain', async () => {
+    const teamVoice = /tim kami[^.\n]{0,20}(akan|yang) (meng|mem|men)|teruskan ke tim/i;
+    assert.match(systemPrompt(), /JANGAN menyebut\n\s+"tim kami" sebagai pihak lain yang nanti menginfokan/);
+    assert.match(systemPrompt(), /Kalau pelanggan MENANYAKAN salah satunya:\n\s+jawab seperti admin yang mengurusnya sendiri/);
+    assert.match(systemPrompt(), /Sampaikan ini SEKALI saja/);
+    assert.ok(!teamVoice.test(systemPrompt().replace(/\("tim kami yang akan menginfokan"\)/, '')), 'prompt tidak mencontohkan suara tim sebagai pihak lain');
+    for (const t of [handoffText(), followupText('Budi', missingFields({ lead: {} })), humanFollowupText('Budi')]) {
+      assert.ok(!teamVoice.test(t), `teks tetap bersuara tim pihak lain: ${t}`);
+    }
+    assert.match(handoffText(), /saya cek dulu/);
+  }],
+
   ['tombol bot per pelanggan: dimatikan, lalu dikembalikan ke bot', async () => {
     await say('halo');
     await switchBot(A, 'off', T0 + 1000);

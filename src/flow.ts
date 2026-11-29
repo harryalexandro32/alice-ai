@@ -619,7 +619,7 @@ async function respond(c: Contact, m: Inbound, stored: string, isNew: boolean, a
       heard ? 'Pesan terbaru adalah PESAN SUARA yang ditranskripsi otomatis; bisa ada salah dengar. Kalau ada bagian yang tidak jelas, tanyakan, jangan ditebak.' : null,
       m.quote ? quoteNote(m.quote) : null,
       media && !image && !heard
-        ? `Pelanggan melampirkan ${media} yang TIDAK bisa kamu lihat. Jangan mengomentari isinya; sampaikan bahwa tim kami yang akan mengeceknya, lalu jawab teksnya.`
+        ? `Pelanggan melampirkan ${media} yang TIDAK bisa kamu lihat. Jangan mengomentari isinya; katakan lampirannya kamu cek dulu dan balasannya menyusul, lalu jawab teksnya.`
         : null,
       c.imported && !history.some((h) => h.dir === 'out')
         ? 'Ini PELANGGAN LAMA bisnis ini yang baru pertama kali chat lewat nomor ini. Jangan menyambutnya seperti orang baru dan jangan memperkenalkan bisnisnya; langsung bantu, dengan ramah.'

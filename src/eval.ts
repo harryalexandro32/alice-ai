@@ -35,6 +35,7 @@ import { setDefaultProject } from './project';
       const guard = checkReply(r.reply, c.q);
       if (guard) problems.push(`pagar: ${guard}`);
       for (const re of c.has ?? []) if (!re.test(r.reply)) problems.push(`tidak memuat ${re}`);
+      for (const re of c.lacks ?? []) if (re.test(r.reply)) problems.push(`memuat ${re}`);
       if (c.intent && r.intent !== c.intent) problems.push(`intent ${r.intent}, harusnya ${c.intent}`);
       for (const [k, re] of Object.entries(c.fields ?? {})) {
         const v = r.fields[k];

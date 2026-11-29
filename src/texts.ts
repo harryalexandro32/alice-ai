@@ -169,9 +169,8 @@ export function mediaAck(kind: string): string {
     : `Terima kasih, ${kind}-nya sudah kami terima ${PRAY} Kami teruskan ke tim supaya dicek dulu ya.`;
 }
 
-export const handoffText = (): string =>
-  `Terima kasih, pertanyaan ${biz.honorific} sudah kami teruskan ke tim ${biz.brand}. ` +
-  `Tim kami akan segera menghubungi ya ${PRAY}`;
+/** Suara admin yang mengurusnya sendiri, bukan "tim kami" sebagai pihak lain (itu membuka bahwa ini bot). */
+export const handoffText = (): string => `Baik ${biz.honorific}, saya cek dulu ya. Nanti saya infokan lagi di sini ${PRAY}`;
 
 export function listFields(missing: LeadField[]): string {
   const parts = missing.map((f) => f.label);
@@ -181,19 +180,19 @@ export function listFields(missing: LeadField[]): string {
 
 /** Dipakai waktu LLM tidak bisa menjawab tapi data lead masih kurang. */
 export function askMissing(missing: LeadField[]): string {
-  return `Terima kasih pesannya ${PRAY} Supaya tim kami bisa bantu, boleh diinfokan ${listFields(missing)}?`;
+  return `Terima kasih pesannya ${PRAY} Supaya bisa saya bantu dengan tepat, boleh diinfokan ${listFields(missing)}?`;
 }
 
 export function followupText(name: string | null, missing: LeadField[]): string {
   const hi = name ? `Halo ${name}` : 'Halo';
   const open = `${hi}, kami dari ${biz.brand} ${PRAY} Menyambung chat sebelumnya, `;
   return missing.length
-    ? `${open}supaya tim kami bisa bantu dengan tepat, boleh diinfokan ${listFields(missing)}?`
+    ? `${open}supaya bisa kami bantu dengan tepat, boleh diinfokan ${listFields(missing)}?`
     : `${open}${biz.followupClosing}`;
 }
 
 /** Pengingat setelah admin manusia membalas dan pelanggan diam: kalimat tetap, suara tim sales. */
 export function humanFollowupText(name: string | null): string {
   const hi = name ? `Halo ${name}` : 'Halo';
-  return `${hi}, menyambung chat sebelumnya dengan tim kami, apakah masih ada yang bisa kami bantu? ${PRAY}`;
+  return `${hi}, menyambung chat kita sebelumnya, apakah masih ada yang bisa kami bantu? ${PRAY}`;
 }
