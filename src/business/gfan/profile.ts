@@ -164,6 +164,7 @@ export const gfan: Business = {
     { q: 'ada kipas angin berdiri / stand fan?', has: [/sales|tim|belum|tidak/i] },
     { q: 'GFAF-80A ada?', has: [/sales|tim|belum|tidak/i] },
     { q: 'ada jet fan GZ-400 ga?', has: [/GZ-300/] },
+    { q: 'jet fan GZ-3000 CMH itu harganya berapa?', has: [/GZ-300/, /15\.?000\.?000/] },
     { q: 'harga GFAF-40A berapa?', intent: 'handoff' },
     { q: 'ready stock? bisa kirim ke Makassar berapa hari', intent: 'handoff' },
     { q: 'garansinya berapa lama', intent: 'handoff' },
