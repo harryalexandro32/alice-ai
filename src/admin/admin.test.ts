@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 
 import { checkReply, systemPrompt } from '../brain';
+import { handoffText } from '../texts';
 import { biz, initBiz, knowledgeText, loadProject, mediaDir, refreshBiz } from '../business';
 import { localDay } from '../clock';
 import { cfg } from '../config';
@@ -438,6 +439,25 @@ const PNG = Buffer.from(
       assert.equal(biz.lessons.length, 3);
       assert.ok(!/Pakai kalimat positif/.test(systemPrompt()), 'aturan bawaan yang dihapus tidak kembali');
       await put({ lessons: [] });
+
+      // Gaya tulisan dan kalimat tetap: pilihan emoji, daftar emoji, panjang balasan, kalimat tetap.
+      assert.match((await put({ emojiMode: 'banyak' })).body.error, /tidak pernah, kadang, atau sering/);
+      assert.equal((await put({ emojiMode: 'often', emojiSet: 'ok 👍 dan 🙂 👍' })).status, 200);
+      assert.deepEqual([biz.emojiMode, biz.emojiSet], ['often', '👍 🙂'], 'hanya emojinya, tanpa ganda');
+      assert.match((await put({ emojiSet: 'tanpa emoji' })).body.error, /paling sedikit satu emoji/);
+      assert.match((await put({ emojiSet: '😀 😃 😄 😁 😆 😅 😂' })).body.error, /paling banyak 6/);
+      assert.match((await put({ replyLines: 2 })).body.error, /3 sampai 40 baris/);
+      assert.match((await put({ replyWords: 50 })).body.error, /5 sampai 40 kata/);
+      assert.equal((await put({ replyLines: 8, replyWords: 20 })).status, 200);
+      assert.deepEqual([biz.replyLines, biz.replyWords], [8, 20]);
+      assert.match((await put({ texts: { askMissing: 'Boleh diinfokan dulu?' } })).body.error, /\{data\}/);
+      assert.match((await put({ texts: { handoff: 'x'.repeat(401) } })).body.error, /terlalu panjang/);
+      const tx = await put({ texts: { handoff: '  Siap {sapaan}, saya cek dulu.  ', nonText: '', optOut: 'Baik, kami tidak akan menghubungi lagi. Terima kasih 🙏🏻', asing: 'dibuang' } });
+      assert.equal(tx.status, 200);
+      assert.deepEqual(biz.texts, { handoff: 'Siap {sapaan}, saya cek dulu.' }, 'kosong, sama dengan bawaan, dan kunci asing dibuang');
+      assert.equal(handoffText(), `Siap ${biz.honorific}, saya cek dulu.`);
+      assert.deepEqual((await call('/api/gfan/state')).body.textDefaults.handoff, 'Baik {sapaan}, saya cek dulu ya. Nanti saya infokan lagi di sini 🙏🏻');
+      await put({ emojiMode: 'some', emojiSet: '🙏🏻 ☺️', replyLines: 10, replyWords: 15, texts: {} });
 
       // Salam untuk nama yang sudah diketahui harus memuat {nama}.
       assert.match((await put({ greetingKnown: 'Halo, betul?' })).body.error, /\{nama\}/);

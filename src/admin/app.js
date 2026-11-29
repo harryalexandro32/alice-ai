@@ -723,6 +723,32 @@ $('addLesson').addEventListener('click', () => {
   boxes[boxes.length - 2].focus();
 });
 
+// ---------- kalimat tetap ----------
+// Label per kunci; urutannya mengikuti FIXED_TEXT_KEYS di business/types.ts.
+const FIXED_TEXT_LABELS = {
+  handoff: ['Bot tidak bisa menjawab (diteruskan ke tim)', 'The bot cannot answer (forwarded to the team)'],
+  askMissing: ['Minta data yang belum ada, saat bot tidak bisa menjawab', 'Ask for missing data when the bot cannot answer'],
+  nonText: ['Pesan bukan teks (lokasi, kontak, dan sebagainya)', 'Non-text message (location, contact, and so on)'],
+  voiceAck: ['Pesan suara yang tidak bisa didengar bot', 'Voice note the bot cannot listen to'],
+  mediaAck: ['Gambar, video, atau dokumen yang tidak bisa dilihat bot', 'Image, video or document the bot cannot see'],
+  attachFailed: ['Lampiran gagal terkirim', 'Attachment failed to send'],
+  optOut: ['Pelanggan minta tidak dihubungi lagi', 'Customer asks not to be contacted again'],
+  humanFollowup: ['Pengingat setelah admin membalas dan pelanggan diam', 'Reminder after an admin replied and the customer went quiet'],
+};
+function renderFixedTexts() {
+  const own = profile.texts || {};
+  const defaults = (state && state.textDefaults) || {};
+  $('fixedTexts').replaceChildren(...Object.keys(FIXED_TEXT_LABELS).map((k) => {
+    const box = el('textarea', { rows: 2, maxLength: 400, value: own[k] || '', placeholder: defaults[k] || '' });
+    box.addEventListener('input', () => {
+      profile.texts = { ...(profile.texts || {}) };
+      if (box.value.trim()) profile.texts[k] = box.value; else delete profile.texts[k];
+      setDirty(true, 'texts');
+    });
+    return el('label', { className: 'f' }, el('span', { textContent: T(FIXED_TEXT_LABELS[k][0], FIXED_TEXT_LABELS[k][1]) }), box);
+  }));
+}
+
 // ---------- daftar produk ----------
 const P_COLS = ['name', 'description', 'price', 'stock'];
 // Sama dengan MARKETS dan MARKET_HOSTS di src/business (server memeriksanya lagi saat menyimpan).
@@ -4152,6 +4178,7 @@ function renderAll() {
   if (!profile) return;
   fillInputs();
   fillSettings();
+  renderFixedTexts();
   renderRecipients();
   renderLogo();
   renderFields();

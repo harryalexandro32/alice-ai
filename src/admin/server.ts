@@ -31,6 +31,7 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 
 import { checkReply, explainHandoff, llmBrain, type Brain, type Explainer } from '../brain';
+import { DEFAULT_TEXTS } from '../business/types';
 import { biz, editableView, fileById, LESSON_LIMITS, loadProject, referencedFiles, setPdfText, TEMPLATES, validate, validateLessons } from '../business';
 import { buyMessage, isPdf } from '../business/catalog';
 import type { MediaFile } from '../business/types';
@@ -757,6 +758,7 @@ export function createAdminHandler(store: AdminStore) {
     if (path === '/state' && method === 'GET') {
       return json(200, {
         profile: editableView(),
+        textDefaults: DEFAULT_TEXTS,
         business: biz.id,
         project: projectView(project.row),
         testReady: llmEnabled() || brain !== llmBrain,

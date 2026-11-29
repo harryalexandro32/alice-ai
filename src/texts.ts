@@ -5,7 +5,10 @@
  */
 
 import { biz } from './business';
-import type { LeadField } from './business/types';
+import { DEFAULT_TEXTS, type EmojiMode, type FixedTextKey, type LeadField } from './business/types';
+import { EMOJI, EMOJI_RUN, emojiList, FIRST_OF_RUN, hasEmoji, withoutEmoji } from './emoji';
+
+export { hasEmoji, withoutEmoji };
 
 /**
  * Buang tanda pisah panjang (— dan –) dari teks yang dikirim bot.
@@ -26,32 +29,48 @@ export function noDash(text: string): string {
     .replace(/,[ \t]*([,.!?:;])/g, '$1');
 }
 
-/** Emoji ramah yang dipakai bot: tangan terkatup (terima kasih, maaf, minta tolong) dan senyum. */
+/** Emoji ramah bawaan: tangan terkatup (terima kasih, maaf, minta tolong) dan senyum. */
 export const PRAY = '🙏🏻';
 export const SMILE = '☺️';
+export const DEFAULT_EMOJI_SET = `${PRAY} ${SMILE}`;
+
+/** Nilai profil, atau cadangannya kalau belum ada proyek yang dilayani (tes satuan, alat bantu). */
+function fromProfile<T>(get: () => T | undefined, fallback: T): T {
+  try {
+    return get() ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** Kebijakan emoji proyek ini: 'off' tidak pernah, 'some' kira-kira dua dari tiga balasan, 'often' boleh tiap balasan. */
+export const emojiMode = (): EmojiMode => fromProfile(() => biz.emojiMode, 'some');
+
+/** Emoji yang boleh dipakai bot menurut profil; bawaan 🙏🏻 dan ☺️. */
+export function allowedEmoji(): string[] {
+  const list = emojiList(fromProfile(() => biz.emojiSet, ''));
+  return list.length ? list : [PRAY, SMILE];
+}
 
 /**
- * Satu emoji utuh: karakter yang memang tampil sebagai emoji, atau simbol yang
- * diberi penanda tampilan emoji (FE0F, mis. "☺️" dan "❤️"); termasuk warna
- * kulit, gabungan ZWJ, dan bendera (dua huruf regional). Sengaja tidak
- * menangkap © ® ™ ★ ✓, tanda panah, dan "☺" tanpa FE0F, yang bisa muncul di
- * nama produk atau teks biasa. Tanda panah (➡️ ↔️), centang (✔️ ✖️), © ® ™
- * tetap bukan emoji walau ditulis dengan FE0F oleh keyboard atau LLM
- * ("Jakarta ➡️ Bandung", "✔️ Ready stok"), jadi dibiarkan utuh di teks.
+ * Kalimat tetap proyek ini: tulisan pemilik di dashboard, atau bawaannya.
+ * Penanda yang diganti: {sapaan} sapaan profil, {merek} nama bisnis, {nama}
+ * nama pelanggan (atau sapaan kalau belum tahu), {data} daftar data yang
+ * diminta, {jenis} jenis kiriman (gambar, video, dokumen).
  */
-const TEXT_SYMBOL = '[\\u{00A9}\\u{00AE}\\u{2122}\\u{2190}-\\u{21FF}\\u{27A1}\\u{2934}\\u{2935}\\u{2B05}-\\u{2B07}\\u{2713}\\u{2714}\\u{2716}]';
-const EMOJI_SRC =
-  `(?:[\\u{1F1E6}-\\u{1F1FF}]{2}|\\p{Emoji_Presentation}|(?!${TEXT_SYMBOL})\\p{Extended_Pictographic}\\u{FE0F})[\\u{FE0F}\\u{1F3FB}-\\u{1F3FF}]*` +
-  '(?:\\u{200D}\\p{Extended_Pictographic}[\\u{FE0F}\\u{1F3FB}-\\u{1F3FF}]*)*';
-const EMOJI = new RegExp(EMOJI_SRC, 'u');
-/** Rangkaian emoji, boleh berselang spasi ("🙏 😊"), beserta spasi di kiri-kanannya. */
-const EMOJI_RUN = new RegExp(`[ \\t]*(?:${EMOJI_SRC})(?:[ \\t]*(?:${EMOJI_SRC}))*[ \\t]*`, 'gu');
-const FIRST_OF_RUN = new RegExp(`^([ \\t]*(?:${EMOJI_SRC}))(?:[ \\t]*(?:${EMOJI_SRC}))*`, 'u');
-
-export const hasEmoji = (text: string | null | undefined): boolean => EMOJI.test(text ?? '');
-
-/** Teks tanpa emoji sama sekali, mis. "halo 🙏🏻" -> "halo ". Untuk mengenali isi pesan. */
-export const withoutEmoji = (text: string): string => text.replace(new RegExp(EMOJI_SRC, 'gu'), '');
+export function fixedText(key: FixedTextKey, vars: Partial<Record<'nama' | 'data' | 'jenis', string | null>> = {}): string {
+  const own = fromProfile(() => biz.texts?.[key], '').trim();
+  const honorific = fromProfile(() => biz.honorific, '');
+  const brand = fromProfile(() => biz.brand, '');
+  return (own || DEFAULT_TEXTS[key])
+    .replace(/\{sapaan\}/g, honorific)
+    .replace(/\{merek\}/g, brand)
+    .replace(/\{nama\}/g, vars.nama || honorific)
+    .replace(/\{data\}/g, vars.data ?? '')
+    .replace(/\{jenis\}/g, vars.jenis ?? '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
 
 /**
  * Dua kalimat tetap dianggap sama kalau isinya sama tanpa emoji dan spasi
@@ -140,8 +159,10 @@ export const oneEmoji = (text: string): string => dropEmoji(text, 1);
  * tidak menjadi balasan kosong yang diserahkan ke tim.
  */
 export function paceEmoji(reply: string, recentOuts: readonly (string | null | undefined)[]): string {
+  const mode = emojiMode();
+  if (mode === 'often') return oneEmoji(reply);
   const last = recentOuts.slice(-2);
-  if (last.length < 2 || !last.every(hasEmoji)) return oneEmoji(reply);
+  if (mode === 'some' && (last.length < 2 || !last.every(hasEmoji))) return oneEmoji(reply);
   const bare = dropEmoji(reply, 0);
   return bare.trim() ? bare : oneEmoji(reply);
 }
@@ -151,26 +172,28 @@ export function paceEmoji(reply: string, recentOuts: readonly (string | null | u
  * yang ditulis LLM, atau 🙏🏻. Emoji lain di tengah teks dibuang.
  */
 export function followupEmoji(text: string): string {
-  const close = text.match(EMOJI)?.[0] ?? PRAY;
   const body = dropEmoji(text, 0).trimEnd();
+  if (emojiMode() === 'off') return body || text.trim();
+  const close = text.match(EMOJI)?.[0] ?? allowedEmoji()[0] ?? PRAY;
   return body ? `${body} ${close}` : close;
 }
 
 /** Jawaban tetap untuk pelanggan yang minta tidak dihubungi lagi; pesan terakhir bot ke nomor itu. */
-export const OPT_OUT_ACK = `Baik, kami tidak akan menghubungi lagi. Terima kasih ${PRAY}`;
+export const optOutAck = (): string => fixedText('optOut');
 
-export const NON_TEXT =
-  `Mohon maaf, boleh diketik saja pertanyaannya? ${PRAY} Biar bisa langsung kami bantu.`;
+/** Pelanggan mengirim sesuatu yang bukan teks dan bukan media yang dikenali. */
+export const nonText = (): string => fixedText('nonText');
 
 /** Pelanggan mengirim sesuatu yang tidak bisa dilihat/didengar bot. */
 export function mediaAck(kind: string): string {
-  return kind === 'suara'
-    ? `Terima kasih pesan suaranya ${PRAY} Kami teruskan ke tim supaya didengarkan. Kalau berkenan, boleh juga diketik supaya bisa langsung kami bantu.`
-    : `Terima kasih, ${kind}-nya sudah kami terima ${PRAY} Kami teruskan ke tim supaya dicek dulu ya.`;
+  return kind === 'suara' ? fixedText('voiceAck') : fixedText('mediaAck', { jenis: kind });
 }
 
+/** Lampiran gagal terkirim: bot tidak diam-diam mengingkari janjinya. */
+export const attachFailedText = (): string => fixedText('attachFailed');
+
 /** Suara admin yang mengurusnya sendiri, bukan "tim kami" sebagai pihak lain (itu membuka bahwa ini bot). */
-export const handoffText = (): string => `Baik ${biz.honorific}, saya cek dulu ya. Nanti saya infokan lagi di sini ${PRAY}`;
+export const handoffText = (): string => fixedText('handoff');
 
 export function listFields(missing: LeadField[]): string {
   const parts = missing.map((f) => f.label);
@@ -180,19 +203,18 @@ export function listFields(missing: LeadField[]): string {
 
 /** Dipakai waktu LLM tidak bisa menjawab tapi data lead masih kurang. */
 export function askMissing(missing: LeadField[]): string {
-  return `Terima kasih pesannya ${PRAY} Supaya bisa saya bantu dengan tepat, boleh diinfokan ${listFields(missing)}?`;
+  return fixedText('askMissing', { data: listFields(missing) });
 }
 
 export function followupText(name: string | null, missing: LeadField[]): string {
   const hi = name ? `Halo ${name}` : 'Halo';
-  const open = `${hi}, kami dari ${biz.brand} ${PRAY} Menyambung chat sebelumnya, `;
+  const open = `${hi}, kami dari ${biz.brand} ${allowedEmoji()[0]} Menyambung chat sebelumnya, `;
   return missing.length
     ? `${open}supaya bisa kami bantu dengan tepat, boleh diinfokan ${listFields(missing)}?`
     : `${open}${biz.followupClosing}`;
 }
 
-/** Pengingat setelah admin manusia membalas dan pelanggan diam: kalimat tetap, suara tim sales. */
+/** Pengingat setelah admin manusia membalas dan pelanggan diam: kalimat tetap. */
 export function humanFollowupText(name: string | null): string {
-  const hi = name ? `Halo ${name}` : 'Halo';
-  return `${hi}, menyambung chat kita sebelumnya, apakah masih ada yang bisa kami bantu? ${PRAY}`;
+  return fixedText('humanFollowup', { nama: name });
 }

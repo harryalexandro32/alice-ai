@@ -90,6 +90,7 @@ export const gfan: Business = {
   // Angka pergantian udara di bawah adalah acuan umum ventilasi, BUKAN dari
   // katalog GFAN. Klien perlu mengonfirmasi atau menggantinya lewat dashboard.
   advice:
+    'FOTO DARI PELANGGAN: perhatikan ruangan atau benda apa, ukuran yang memang tampak, di mana kipas bisa dipasang (plafon, dinding, atau lewat ducting), dan merek/model/tulisan yang terbaca.\n\n' +
     'Kebutuhan udara (m³/h) = volume ruangan × pergantian udara per jam.\n' +
     'Volume ruangan (m³) = panjang × lebar × tinggi, dalam meter.\n\n' +
     'Pergantian udara per jam (acuan umum):\n' +
@@ -157,6 +158,11 @@ export const gfan: Business = {
   logo: '',
   replyDelayMin: 8,
   replyDelayMax: 30,
+  emojiMode: 'some',
+  emojiSet: '🙏🏻 ☺️',
+  replyLines: 10,
+  replyWords: 15,
+  texts: {},
 
   evalCases: [
     // Hitungan unit ditutup dengan "hitungan kasar" dan ajakan survei, tanpa "tim kami akan menghubungi".

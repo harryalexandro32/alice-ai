@@ -30,7 +30,7 @@ import {
 import { inQuiet, quietEndAfter } from './quiet';
 import { onOrderRefChanged } from './tiktok';
 import { parseOrderHints } from './tracking';
-import { askMissing, handoffText, mediaAck, noDash, NON_TEXT, OPT_OUT_ACK, paceEmoji, PRAY, sameText, withoutEmoji } from './texts';
+import { askMissing, attachFailedText, handoffText, mediaAck, noDash, nonText, optOutAck, paceEmoji, sameText, withoutEmoji } from './texts';
 import type { MediaKind, Quote } from './transport/types';
 
 /** `image` = path file foto atau PDF; kalau ada, `text` menjadi keterangannya. */
@@ -53,7 +53,6 @@ export function setBeforeTurn(fn: () => Promise<void>): void {
 
 /** Berkas yang sama paling banyak sekian kali per pelanggan dalam riwayat terakhirnya. */
 const MAX_SAME_FILE = 3;
-const ATTACH_FAILED = `Mohon maaf, berkasnya belum berhasil terkirim dari sini ${PRAY} Tim kami yang akan mengirimkannya ya.`;
 
 export interface Inbound {
   phone: string;
@@ -501,7 +500,7 @@ async function optOut(c: Contact, at: number): Promise<void> {
     await updateContact(c.phone, { deferred_until: quietEndAfter(at) });
     return;
   }
-  await reply(c, OPT_OUT_ACK);
+  await reply(c, optOutAck());
 }
 
 /**
@@ -528,7 +527,7 @@ export async function runDeferredTurn(phone: string): Promise<void> {
   }
   if (c.opted_out_at) {
     // Minta berhenti di jam tenang: jawaban tetapnya baru dikirim sekarang, sekali.
-    if (!sameText(c.last_out_text, OPT_OUT_ACK)) await reply(c, OPT_OUT_ACK);
+    if (!sameText(c.last_out_text, optOutAck())) await reply(c, optOutAck());
     return;
   }
   if (await humanHolds(c.address, at)) {
@@ -600,9 +599,9 @@ async function respond(c: Contact, m: Inbound, stored: string, isNew: boolean, a
     if (media) {
       const ack = mediaAck(media);
       if (!sameText(c.last_out_text, ack)) c = await reply(c, ack);
-    } else if (m.media !== 'stiker' && !sameText(c.last_out_text, NON_TEXT) && !isNew) {
+    } else if (m.media !== 'stiker' && !sameText(c.last_out_text, nonText()) && !isNew) {
       // Jangan mengulang pemberitahuan yang sama untuk tiap pesan beruntun.
-      c = await reply(c, NON_TEXT);
+      c = await reply(c, nonText());
     }
     await updateContact(c.phone, { followup_state: awaitsCustomer(c) ? 'pending' : 'idle' });
     void deliverOutbox().catch((e) => console.error('[outbox]', e));
@@ -707,7 +706,7 @@ async function respond(c: Contact, m: Inbound, stored: string, isNew: boolean, a
       }
       // Balasannya sudah berjanji melampirkan: kalau gagal, katakan terus terang.
       if (failed) {
-        c = await reply(c, ATTACH_FAILED).catch(() => c);
+        c = await reply(c, attachFailedText()).catch(() => c);
         handoff = true;
       }
     }

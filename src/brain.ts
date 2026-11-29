@@ -15,7 +15,7 @@ import { marketsOf } from './business/catalog';
 import type { Intent, Lesson } from './business/types';
 import { unknownCodes } from './guard';
 import { askJson } from './llm/provider';
-import { noDash, oneEmoji, PRAY, SMILE } from './texts';
+import { allowedEmoji, emojiMode, noDash, oneEmoji, PRAY, SMILE } from './texts';
 
 export interface BrainInput {
   text: string;
@@ -85,6 +85,15 @@ export function systemPrompt(extraLessons: readonly Lesson[] = []): string {
   const rules = (biz.lessons ?? []).filter((l) => !l.example);
   const learned = (biz.lessons ?? []).filter((l) => l.example);
   const sells = biz.products.some((p) => marketsOf(p).length);
+  // Kebijakan emoji dari profil (Cara bot bicara): pacenya juga dijaga kode (paceEmoji).
+  const emojis = allowedEmoji();
+  const hint = emojis.includes(PRAY) && emojis.includes(SMILE) ? ` ${PRAY} untuk terima kasih, maaf, atau minta tolong; ${SMILE} untuk nada ramah.` : '';
+  const emojiRule =
+    emojiMode() === 'off'
+      ? '- Jangan memakai emoji sama sekali.'
+      : emojiMode() === 'often'
+        ? `- Emoji boleh di tiap balasan: paling banyak satu, di akhir kalimat, dan hanya\n  dari daftar ini: ${emojis.join(' ')}.${hint}`
+        : `- Emoji boleh, tapi tidak di setiap balasan: paling banyak satu, di akhir\n  kalimat, dan hanya dari daftar ini: ${emojis.join(' ')}.${hint}\n  Jangan pakai emoji kalau dua balasan Asisten terakhir di RIWAYAT sama-sama memakainya.`;
   const ask = biz.questions.length
     ? `- Kalau data untuk menganalisis belum cukup, tanyakan dulu yang kurang sebelum
   merekomendasikan, memakai PERTANYAAN KEBUTUHAN di bawah: pilih yang belum
@@ -106,9 +115,7 @@ GAYA
 - Bahasanya positif: sebutkan manfaatnya bagi pelanggan, jangan menyindir atau
   merendahkan cara dan pilihan lain.
 - Jangan pernah memakai tanda pisah panjang ("—" atau "–"). Pakai koma atau titik.
-- Emoji boleh, tapi tidak di setiap balasan: paling banyak satu, di akhir
-  kalimat, dan hanya ${PRAY} (terima kasih, maaf, minta tolong) atau ${SMILE} (ramah).
-  Jangan pakai emoji kalau dua balasan Asisten terakhir di RIWAYAT sama-sama memakainya.
+${emojiRule}
 - Jangan pernah menulis tautan, alamat situs, atau link wa.me di "reply".${
     sells ? ' Tautan beli dikirim otomatis lewat "buy" (lihat MEMBELI).' : ' Katakan tautannya\n  menyusul kamu kirimkan.'
   }
@@ -131,8 +138,8 @@ TUGASMU
 
 ATURAN JAWABAN
 - Bahasa Indonesia yang sopan dan hangat. Sapa dengan "${biz.honorific}", atau namanya
-  kalau sudah diketahui. Ringkas: ini chat WhatsApp, maksimal sekitar 10 baris
-  pendek, tiap baris paling banyak sekitar 15 kata. Jangan buka dengan kalimat
+  kalau sudah diketahui. Ringkas: ini chat WhatsApp, maksimal sekitar ${biz.replyLines} baris
+  pendek, tiap baris paling banyak sekitar ${biz.replyWords} kata. Jangan buka dengan kalimat
   pengantar ("Baik, saya jelaskan ya") dan jangan mengulang cerita pelanggan.
   Angka spesifikasi: sebut hanya yang menentukan pilihannya, bukan semuanya.
 - Mudah dipindai, bukan satu paragraf yang menyambung terus. Tiap paragraf paling
@@ -176,8 +183,9 @@ ${ask}
 
 FOTO DARI PELANGGAN
 - Kalau pesan terbaru menyertakan foto, amati dulu: ruangan atau benda apa,
-  perkiraan ukuran yang memang tampak, di mana kipas bisa dipasang (plafon,
-  dinding, ducting), serta merek/model/tulisan yang terbaca.
+  perkiraan ukuran yang memang tampak, di mana produk bisa dipasang atau dipakai,
+  serta merek/model/tulisan yang terbaca. Ikuti petunjuk soal foto di PANDUAN
+  REKOMENDASI kalau ada.
 - Pakai pengamatan itu untuk menganalisis dan merekomendasikan seperti biasa,
   dan sebutkan singkat apa yang kamu lihat supaya pelanggan bisa mengoreksi.
 - Jangan menebak yang tidak terlihat (mis. ukuran pasti ruangan): tanyakan.
@@ -382,7 +390,7 @@ export async function followupBrain(input: FollowupInput): Promise<string | null
     '\n\nTUGAS KHUSUS (bukan membalas pesan)\n' +
     `Pelanggan ini diam sekitar ${Math.round(input.hours)} jam setelah balasan terakhir kita. Tulis SATU pesan follow-up untuknya di "reply":\n` +
     '- Paling panjang 3 baris. Sapa singkat, lalu sambung percakapan di atas secara spesifik: sebut hal yang terakhir dibahas atau yang masih kita tunggu darinya.\n' +
-    `- Aturan emoji di GAYA tidak berlaku untuk pesan ini: tutup dengan satu pertanyaan ringan yang mudah dijawab, lalu ${PRAY}.` +
+    `- Aturan emoji di GAYA tidak berlaku untuk pesan ini: tutup dengan satu pertanyaan ringan yang mudah dijawab${emojiMode() === 'off' ? ', tanpa emoji' : `, lalu ${allowedEmoji()[0]}`}.` +
     (input.missing.length ? ` Data yang belum ada dan boleh ditanyakan: ${input.missing.join(', ')}.` : '') +
     '\n- Jangan mengulang salam pembuka, jangan mendesak, jangan menjanjikan apa pun, jangan menyebut harga, dan jangan mengarang hal yang tidak ada di riwayat.\n' +
     '- "fields" semua null, "intent" "other", "photos", "docs", dan "buy" kosong, "summary" kosong.';

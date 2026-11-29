@@ -20,7 +20,9 @@ import { getProfile, getProject, projectStamp, saveProfile, type Project } from 
 import { isPdf, linksOf, renderCatalog, renderProducts, validateCatalog, validateProducts } from './catalog';
 import { generic } from './generic/profile';
 import { gfan } from './gfan/profile';
+import { emojiList } from '../emoji';
 import {
+  DEFAULT_TEXTS, EMOJI_MODES, FIXED_TEXT_KEYS, type EmojiMode, type FixedTextKey,
   EDITABLE, type Business, type Editable, type LeadField, type Lesson, type MediaFile, type NotifyKind, type Recipient, type Route,
 } from './types';
 
@@ -96,6 +98,7 @@ function apply(ctx: ProjectCtx, overrides: Partial<Editable>): void {
     b.notes = legacy;
   }
   b.lessons = Array.isArray(b.lessons) ? b.lessons : [];
+  b.texts = b.texts && typeof b.texts === 'object' ? b.texts : {};
   // Profil yang disimpan saat aturan gaya masih daftar terpisah (`styleRules`):
   // aturan itu menggantikan aturan bawaan (baris tanpa contoh), seperti dulu,
   // dan berada di depan pelajaran. Setelah pemilik menyimpan "Aturan dan
@@ -269,6 +272,22 @@ export function validateLessons(input: unknown): Lesson[] {
   return rows;
 }
 
+/** Kalimat tetap dari dashboard: hanya kunci yang dikenal, yang kosong dibuang (= bawaan). */
+export function validateTexts(input: unknown): Partial<Record<FixedTextKey, string>> {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Kalimat tetap harus berupa objek');
+  const out: Partial<Record<FixedTextKey, string>> = {};
+  for (const k of FIXED_TEXT_KEYS) {
+    const v = (input as Record<string, unknown>)[k];
+    if (v === undefined || v === null) continue;
+    const s = text(v, 400, `Kalimat tetap "${k}"`);
+    if (!s) continue;
+    if (k === 'askMissing' && !s.includes('{data}')) throw new Error('Kalimat tetap untuk minta data harus memuat {data}');
+    if (s === DEFAULT_TEXTS[k]) continue;
+    out[k] = s;
+  }
+  return out;
+}
+
 export function validate(input: Record<string, unknown>): Partial<Editable> {
   const out: Partial<Editable> = {};
   const set = <K extends keyof Editable>(k: K, v: Editable[K]) => void (out[k] = v);
@@ -308,6 +327,26 @@ export function validate(input: Record<string, unknown>): Partial<Editable> {
   if ('handoffTopics' in input) set('handoffTopics', text(input.handoffTopics, 400, 'Topik untuk manusia', true));
   if ('handoffLabel' in input) set('handoffLabel', text(input.handoffLabel, 40, 'Label notifikasi', true));
   if ('followupClosing' in input) set('followupClosing', text(input.followupClosing, 300, 'Kalimat follow-up', true));
+  if ('emojiMode' in input) {
+    const m = String(input.emojiMode) as EmojiMode;
+    if (!EMOJI_MODES.includes(m)) throw new Error('Emoji: pilih tidak pernah, kadang, atau sering');
+    set('emojiMode', m);
+  }
+  if ('emojiSet' in input) {
+    const list = emojiList(text(input.emojiSet, 80, 'Emoji yang boleh'));
+    if (!list.length) throw new Error('Emoji yang boleh: tulis paling sedikit satu emoji');
+    if (list.length > 6) throw new Error('Emoji yang boleh: paling banyak 6');
+    set('emojiSet', [...new Set(list)].join(' '));
+  }
+  if ('replyLines' in input || 'replyWords' in input) {
+    const lines = Number(input.replyLines ?? biz.replyLines);
+    const words = Number(input.replyWords ?? biz.replyWords);
+    if (!(Number.isInteger(lines) && lines >= 3 && lines <= 40)) throw new Error('Panjang balasan: 3 sampai 40 baris');
+    if (!(Number.isInteger(words) && words >= 5 && words <= 40)) throw new Error('Panjang balasan: 5 sampai 40 kata per baris');
+    set('replyLines', lines);
+    set('replyWords', words);
+  }
+  if ('texts' in input) set('texts', validateTexts(input.texts));
   if ('forbidPrices' in input) set('forbidPrices', Boolean(input.forbidPrices));
   if ('stopAfterHuman' in input) set('stopAfterHuman', Boolean(input.stopAfterHuman));
   if ('followupAfterHuman' in input) set('followupAfterHuman', Boolean(input.followupAfterHuman));
