@@ -203,7 +203,7 @@ const PAGES = {
   pesanan: () => ['', T('Pesanan', 'Orders'), T('Pesanan dari toko Tokopedia & Shop yang ditautkan. Pesanan dicocokkan ke percakapan lewat nomor pesanan, atau ditautkan di sini.', 'Orders from the linked Tokopedia & Shop store. An order is matched to a conversation by its order number, or you link it here.')],
   chat: () => [T('Percakapan', 'Conversations'), T('Percakapan', 'Conversation'), ''],
   pertanyaan: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Pertanyaan masuk', 'Incoming questions'), T('Pertanyaan yang diteruskan bot ke staf karena tidak tahu jawabannya. Jawab sekali di sini, dan lain kali bot menjawabnya sendiri.', 'Questions that the bot forwarded to staff because it did not know the answer. Answer once here, and next time the bot answers by itself.')],
-  behavior: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Cara bot bicara', 'How the bot talks'), T('Siapa yang menjawab, pembukaan, pertanyaan dan rekomendasi, gaya, dan yang harus dijawab manusia. Perubahan berlaku mulai pesan berikutnya setelah Anda menyimpan.', 'Who answers, the opening, questions and recommendations, the style, and what a human must answer. Changes apply from the next message after you save.')],
+  behavior: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Cara bot bicara', 'How the bot talks'), T('Empat tab mengikuti jalannya percakapan: siapa botnya, pesan pertamanya, cara menjawab dan menyarankan, lalu gaya bicaranya. Perubahan berlaku mulai pesan berikutnya setelah Anda menyimpan.', 'Four tabs that follow the conversation: who the bot is, its first message, how it answers and recommends, then its speaking style. Changes apply from the next message after you save.')],
   produk: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Produk', 'Products'), T('Daftar produk, data teknis, dan pengetahuan lain. Bot tidak menjawab hal yang tidak tertulis di sini.', 'The product list, technical data and other knowledge. The bot does not answer anything that is not written here.')],
   brosur: () => [T('Pengetahuan bot', 'Bot knowledge'), T('Brosur', 'Brochures'), T('Brosur dan katalog PDF yang bisa dikirim bot ke pelanggan.', 'PDF brochures and catalogues the bot can send to customers.')],
   pengaturan: () => [T('Pengaturan', 'Settings'), T('Umum', 'General'), T('Proyek, saat admin ikut membalas, dan follow-up.', 'Project, when an admin also replies, and follow-up.')],
@@ -702,7 +702,7 @@ function renderLessons() {
     box.setAttribute('aria-label', T('Aturan ', 'Rule ') + (i + 1));
     box.addEventListener('input', () => { l.rule = box.value; setDirty(true, 'lessons'); });
     const ex = el('textarea', { rows: Math.min(4, Math.max(2, Math.ceil((l.example || '').length / 60))), value: l.example || '', maxLength: 600,
-      placeholder: T('Opsional. Contoh: Bot: "Biasanya berapa orang?" Pelanggan: "10-12 orang lah"', 'Optional. Example: Bot: "Biasanya berapa orang?" Pelanggan: "10-12 orang lah"'),
+      placeholder: T('Opsional: cuplikan percakapan asalnya', 'Optional: the conversation it came from'),
       style: 'border:0;border-radius:0;background:transparent;font-size:12px' });
     ex.setAttribute('aria-label', T('Contoh untuk aturan ', 'Example for rule ') + (i + 1));
     ex.addEventListener('input', () => { l.example = ex.value; setDirty(true, 'lessons'); });
@@ -722,6 +722,31 @@ $('addLesson').addEventListener('click', () => {
   const boxes = $('lessonTable').querySelectorAll('textarea');
   boxes[boxes.length - 2].focus();
 });
+
+// ---------- tab Cara bot bicara ----------
+// Empat tab (Identitas, Pembukaan, Jawaban, Gaya bicara); yang terakhir dibuka diingat.
+const BEHAVIOR_TABS = ['identitas', 'pembukaan', 'jawaban', 'gaya'];
+function showBehaviorTab(name) {
+  if (!BEHAVIOR_TABS.includes(name)) name = BEHAVIOR_TABS[0];
+  for (const b of $('behaviorTabs').querySelectorAll('[data-tab]')) {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  for (const pane of document.querySelectorAll('section[data-page="behavior"] .tabpane')) pane.hidden = pane.dataset.pane !== name;
+  try { localStorage.setItem('behaviorTab', name); } catch { /* penyimpanan diblokir */ }
+}
+$('behaviorTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]');
+  if (!b) return;
+  showBehaviorTab(b.dataset.tab);
+  window.scrollTo(0, 0);
+});
+/** Bagian yang dituju ada di tab yang tersembunyi: buka tabnya dulu. */
+function revealTab(target) {
+  const pane = target && target.closest('.tabpane');
+  if (pane && pane.hidden) showBehaviorTab(pane.dataset.pane);
+}
 
 // ---------- kalimat tetap ----------
 // Label per kunci; urutannya mengikuti FIXED_TEXT_KEYS di business/types.ts.
@@ -3916,6 +3941,7 @@ $('pageToc').addEventListener('click', (e) => {
   if (!target) return;
   e.preventDefault();
   if (target.tagName === 'DETAILS') target.open = true;
+  revealTab(target);
   markToc(target.id);
   // Tanda tetap pada yang diklik sampai guliran halus selesai (bagian terakhir bisa tidak sampai atas).
   holdToc(300);
@@ -4032,11 +4058,17 @@ function show(next, r = {}) {
     void loadAdvanced();
   }
   if (page === 'notfound') $('notFoundText').textContent = r.text || T('Alamat ini tidak ada di dashboard. Pilih menu di samping, atau kembali ke beranda.', 'This address does not exist in the dashboard. Choose a menu item on the side, or go back to the home page.');
+  if (page === 'behavior') {
+    let remembered = '';
+    try { remembered = localStorage.getItem('behaviorTab') || ''; } catch { /* penyimpanan diblokir */ }
+    showBehaviorTab(remembered);
+  }
   renderToc();
-  // Tautan ke bagian tertentu (#cost, #questions): buka lipatannya dan gulung ke sana.
+  // Tautan ke bagian tertentu (#cost, #questions): buka lipatan atau tabnya dan gulung ke sana.
   const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
   if (target && target.closest('section[data-page].on')) {
     if (target.tagName === 'DETAILS') target.open = true;
+    revealTab(target);
     requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   } else if (prev !== page || page === 'chat') {
     window.scrollTo(0, 0);

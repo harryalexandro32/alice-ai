@@ -98,14 +98,28 @@ Alamat: `/gfan/knowledge/questions`. Menu Pengetahuan bot › Pertanyaan masuk. 
 
 ## Cara bot bicara
 
-Alamat: `/gfan/knowledge/behavior`. Menu Pengetahuan bot › Cara bot bicara. Semua isian di halaman ini tersimpan lewat **Simpan dan terapkan**. Tombol **Coba chat** di bilah keadaan menguji hasilnya tanpa mengirim apa pun ke WhatsApp.
+Alamat: `/gfan/knowledge/behavior`. Menu Pengetahuan bot › Cara bot bicara. Halaman ini punya 4 tab yang mengikuti jalannya percakapan: **Identitas**, **Pembukaan**, **Jawaban**, dan **Gaya bicara**. Tab yang terakhir dibuka diingat. Semua isian di halaman ini tersimpan lewat **Simpan dan terapkan**. Tombol **Coba chat** di bilah keadaan menguji hasilnya tanpa mengirim apa pun ke WhatsApp.
+
+Tab **Identitas**: siapa botnya.
 
 - **Siapa yang menjawab**: nama bisnis, nama admin (alias, misalnya "Rina", kosongkan kalau tidak perlu), peran (misalnya "admin penjualan GFAN Indonesia"), sapaan ke pelanggan ("Bapak/Ibu" atau "Kak"), tentang bisnis (satu dua kalimat), dan **Logo** (JPG, PNG, atau WebP, maksimal 4 MB; tampil di pemilih proyek). Logo berganti setelah disimpan.
-- **Pembukaan**: **Salam pembuka** dikirim sekali pada pesan pertama dan sebaiknya sudah meminta semua data di "Data yang dikumpulkan". **Salam kalau namanya sudah diketahui** dipakai saat nama profil WhatsApp pelanggan tampak seperti nama orang; `{nama}` diganti nama itu. **Data yang dikumpulkan**: tabel isian lead (kunci, label, pertanyaan). Kunci ditulis huruf kecil tanpa spasi. Centang "Nama" di baris yang berisi nama pelanggan. Urutan baris = urutan di ringkasan ke sales dan di unduhan CSV. Minimal 1 baris, maksimal 8. Setelah semua data terisi, bot mengirim ringkasannya ke penerima notifikasi "Lead baru".
-- **Pertanyaan dan rekomendasi**: **Yang ditanyakan bot** adalah daftar pertanyaan sebelum bot menyarankan produk (maksimal 12; bot hanya menanyakan yang belum dijawab, paling banyak dua per pesan). **Cara bot menganalisis dan menyarankan**: tulis seperti mengajari karyawan baru, rumus, angka acuan, dan produk mana untuk keadaan apa.
-- **Aturan dan pelajaran** (lipatan): satu aturan per baris, maksimal 50, dengan kolom **Contoh** yang opsional. Aturan bisa soal nada (hal yang harus dihindari, contoh kalimat), soal hal yang langsung dikerjakan tanpa bertanya, atau soal arti satu jenis pesan pelanggan dan yang harus dilakukan bot. Tombol **Ajari bot** di Pertanyaan masuk menambahkan baris di sini dengan cuplikan percakapannya sebagai contoh. Bot membaca semua baris pada tiap balasan; baris yang punya contoh juga diterapkan pada pesan yang mirip.
-- **Gaya tulisan dan kalimat tetap** (lipatan): **Emoji** (tidak pernah, kadang, sering) dan **Emoji yang boleh** (dipisah spasi, paling banyak 6). **Panjang balasan**: kira-kira berapa baris dan kata per baris yang diminta ke bot. **Kalimat tetap**: kalimat yang dikirim bot tanpa LLM, misalnya saat bot tidak bisa menjawab, saat pelanggan mengirim pesan suara, atau pengingat setelah admin membalas. Kotak yang kosong memakai kalimat bawaan (tampil abu-abu). Penanda yang diganti otomatis: {sapaan}, {nama}, {merek}, {data}, {jenis}.
-- **Yang harus dijawab manusia** (lipatan): **Topik** yang selalu diteruskan ke tim (bot menjawab seperti admin yang mengecek sendiri, misalnya "harganya saya cek dulu, nanti saya infokan", lalu mengabari staf), **Sebutan di notifikasi**, dan centang **Bot hanya boleh menyebut harga yang tertulis di daftar produk** (balasan yang menyebut nominal lain tidak dikirim; nominal yang Anda tulis di catatan atau panduan rekomendasi, misalnya biaya survei, juga boleh).
+
+Tab **Pembukaan**: pesan pertama dan data yang diminta.
+
+- **Pembukaan**: **Salam pembuka** dikirim sekali pada pesan pertama dan sebaiknya sudah meminta semua data di "Data yang dikumpulkan". **Salam kalau namanya sudah diketahui** dipakai saat nama profil WhatsApp pelanggan tampak seperti nama orang; `{nama}` diganti nama itu.
+- **Data yang dikumpulkan**: tabel isian lead (kunci, label, pertanyaan). Kunci ditulis huruf kecil tanpa spasi. Centang "Nama" di baris yang berisi nama pelanggan. Urutan baris = urutan di ringkasan ke sales dan di unduhan CSV. Minimal 1 baris, maksimal 8. Setelah semua data terisi, bot mengirim ringkasannya ke penerima notifikasi "Lead baru".
+
+Tab **Jawaban**: cara bot bertanya, menyarankan, dan kapan ia menyerahkan ke manusia.
+
+- **Yang ditanyakan bot**: daftar pertanyaan sebelum bot menyarankan produk (maksimal 12; bot hanya menanyakan yang belum dijawab, paling banyak dua per pesan).
+- **Cara bot menganalisis dan menyarankan**: tulis seperti mengajari karyawan baru, rumus, angka acuan, dan produk mana untuk keadaan apa.
+- **Yang harus dijawab manusia**: **Topik** yang selalu diteruskan ke tim (bot menjawab seperti admin yang mengecek sendiri, misalnya "harganya saya cek dulu, nanti saya infokan", lalu mengabari staf), **Sebutan di notifikasi**, dan centang **Bot hanya boleh menyebut harga yang tertulis di daftar produk** (balasan yang menyebut nominal lain tidak dikirim; nominal yang Anda tulis di catatan atau panduan rekomendasi, misalnya biaya survei, juga boleh).
+
+Tab **Gaya bicara**: cara bot menulis.
+
+- **Aturan dan pelajaran**: satu aturan per baris, maksimal 50, dengan kolom **Contoh** yang opsional. Aturan bisa soal nada (hal yang harus dihindari, contoh kalimat), soal hal yang langsung dikerjakan tanpa bertanya, atau soal arti satu jenis pesan pelanggan dan yang harus dilakukan bot. Tombol **Ajari bot** di Pertanyaan masuk menambahkan baris di sini dengan cuplikan percakapannya sebagai contoh. Bot membaca semua baris pada tiap balasan; baris yang punya contoh juga diterapkan pada pesan yang mirip.
+- **Emoji dan panjang balasan**: **Emoji** (tidak pernah, kadang, sering) dan **Emoji yang boleh** (dipisah spasi, paling banyak 6). **Panjang balasan**: kira-kira berapa baris dan kata per baris yang diminta ke bot.
+- **Kalimat tetap**: kalimat yang dikirim bot tanpa LLM, misalnya saat bot tidak bisa menjawab, saat pelanggan mengirim pesan suara, atau pengingat setelah admin membalas. Kotak yang kosong memakai kalimat bawaan (tampil abu-abu). Penanda yang diganti otomatis: {sapaan}, {nama}, {merek}, {data}, {jenis}.
 
 ## Produk
 

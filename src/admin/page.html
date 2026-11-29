@@ -296,9 +296,17 @@
       </section>
 
       <!-- ================= Pengetahuan: Cara bot bicara ================= -->
-      <!-- Satu halaman panjang. Dua bagian terakhir dilipat; keadaan bukanya diingat per bagian. Lipatan dengan
-           data-toc (tanpa nilai) masuk daftar "Di halaman ini" dengan judul lipatannya. -->
+      <!-- Empat tab mengikuti jalannya percakapan: Identitas, Pembukaan, Jawaban, Gaya bicara. Tiap tab berisi
+           satu sampai tiga kartu; hanya kartu tab yang aktif yang masuk daftar "Di halaman ini". Tab terakhir
+           yang dibuka diingat; tautan ke kartu (#lessons) membuka tabnya (lihat showBehaviorTab di app.js). -->
       <section data-page="behavior">
+        <div class="tabs" id="behaviorTabs" role="tablist">
+          <button type="button" class="tab on" role="tab" data-tab="identitas"><span data-en="Identity">Identitas</span></button>
+          <button type="button" class="tab" role="tab" data-tab="pembukaan"><span data-en="Opening">Pembukaan</span></button>
+          <button type="button" class="tab" role="tab" data-tab="jawaban"><span data-en="Answers">Jawaban</span></button>
+          <button type="button" class="tab" role="tab" data-tab="gaya"><span data-en="Speaking style">Gaya bicara</span></button>
+        </div>
+        <div class="tabpane" data-pane="identitas">
         <div class="card" id="who">
           <div class="ch"><h2 data-en="Who answers">Siapa yang menjawab</h2></div>
           <div class="cb">
@@ -320,64 +328,82 @@
             </div>
           </div>
         </div>
-        <div class="card" id="opening">
-          <div class="ch"><h2 data-en="Opening">Pembukaan</h2><p class="help" data-en="The bot's message when someone chats for the first time, and the data that the bot collects from each prospective customer.">Pesan dari bot saat seseorang chat untuk pertama kali, dan data yang bot kumpulkan dari tiap calon pelanggan.</p></div>
-          <div class="cb">
-            <label class="f"><span data-en="Greeting">Salam pembuka</span><textarea rows="6" data-key="greeting"></textarea><small data-en="Sent once, in the first message. This greeting should already ask for everything in “Data collected” below.">Dikirim sekali, di pesan pertama. Sebaiknya salam ini sudah meminta semua isian di “Data yang dikumpulkan” di bawah.</small></label>
-            <label class="f"><span data-en="Greeting when the name is already known">Salam kalau namanya sudah diketahui</span><textarea rows="5" data-key="greetingKnown"></textarea><small data-en="The bot uses this greeting when the customer's WhatsApp profile name looks like a person's name. <code>{nama}</code> is replaced with that name, and the bot only confirms it. Initials, nicknames, shop names and emoji do not count as names. Leave empty to always use the normal greeting.">Bot memakai salam ini kalau nama profil WhatsApp pelanggan tampak seperti nama orang. <code>{nama}</code> diganti dengan nama itu, lalu bot cukup memastikannya. Inisial, nama panggilan, nama toko, dan emoji tidak dianggap nama. Kosongkan untuk selalu memakai salam pembuka biasa.</small></label>
-            <div class="sub" data-en="Data collected">Data yang dikumpulkan</div>
-            <p class="help" style="margin-bottom:8px" data-en="When all the data is filled in, the bot sends a summary to sales. The row order here is also the order in the summary and in the CSV download.">Setelah semua data terisi, bot mengirim ringkasannya ke sales. Urutan baris di sini juga menjadi urutan di ringkasan dan di unduhan CSV.</p>
-            <div class="scroll"><table class="grid" id="fields"></table></div>
-          </div>
-          <div class="cardfoot"><button class="btn ghost" id="addField" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add row">Tambah baris</span></button><span data-en="“Key” is the column name in the system, written in lowercase with no spaces. Tick “Name” on the row that holds the customer's name.">“Kunci” adalah nama kolom di sistem, ditulis dengan huruf kecil tanpa spasi. Centang “Nama” di baris yang berisi nama pelanggan.</span></div>
         </div>
-        <div class="card" id="questions-asked">
-          <div class="ch"><h2 data-en="Questions and recommendations">Pertanyaan dan rekomendasi</h2><p class="help" data-en="The bot's questions to the customer, and how the bot picks a product.">Pertanyaan bot ke pelanggan, dan cara bot memilih produk.</p></div>
-          <div class="cb">
-            <div class="sub sub-first" data-en="Questions the bot asks">Yang ditanyakan bot</div>
-            <p class="help" style="margin-bottom:8px" data-en="Before it recommends a product, the bot asks these questions. It only asks the ones that the customer has not answered yet, at most two per message, in its own words. Write them in the bot's language.">Sebelum menyarankan produk, bot menanyakan hal-hal ini. Bot hanya menanyakan yang belum dijawab pelanggan, paling banyak dua per pesan, dengan kalimatnya sendiri.</p>
-            <div class="scroll"><table class="grid" id="questionTable"></table></div>
-            <p class="cb-acts"><button class="btn ghost" id="addQuestion" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add question">Tambah pertanyaan</span></button></p>
-            <div class="sub" data-en="How the bot analyses and recommends">Cara bot menganalisis dan menyarankan</div>
-            <p class="help" style="margin-bottom:8px" data-en="Write it the way you would teach a new employee: the formula, the reference numbers, and which product fits which situation.">Tulis seperti Anda mengajari karyawan baru: rumusnya, angka acuannya, dan produk mana untuk keadaan apa.</p>
-            <textarea rows="18" data-key="advice"></textarea>
+        <div class="tabpane" data-pane="pembukaan" hidden>
+          <div class="card" id="opening">
+            <div class="ch"><h2 data-en="Opening">Pembukaan</h2><p class="help" data-en="The bot's first message. Sent once, when someone chats for the first time.">Pesan pertama dari bot. Dikirim sekali, saat seseorang chat untuk pertama kali.</p></div>
+            <div class="cb">
+              <label class="f"><span data-en="Greeting">Salam pembuka</span><textarea rows="6" data-key="greeting"></textarea><small data-en="Sent once, in the first message. This greeting should already ask for everything in “Data collected” below.">Dikirim sekali, di pesan pertama. Sebaiknya salam ini sudah meminta semua isian di “Data yang dikumpulkan” di bawah.</small></label>
+              <label class="f"><span data-en="Greeting when the name is already known">Salam kalau namanya sudah diketahui</span><textarea rows="5" data-key="greetingKnown"></textarea><small data-en="The bot uses this greeting when the customer's WhatsApp profile name looks like a person's name. <code>{nama}</code> is replaced with that name, and the bot only confirms it. Initials, nicknames, shop names and emoji do not count as names. Leave empty to always use the normal greeting.">Bot memakai salam ini kalau nama profil WhatsApp pelanggan tampak seperti nama orang. <code>{nama}</code> diganti dengan nama itu, lalu bot cukup memastikannya. Inisial, nama panggilan, nama toko, dan emoji tidak dianggap nama. Kosongkan untuk selalu memakai salam pembuka biasa.</small></label>
+            </div>
+          </div>
+          <div class="card" id="lead-fields">
+            <div class="ch"><h2 data-en="Data collected">Data yang dikumpulkan</h2><p class="help" data-en="What the bot asks from every prospective customer, one row per item.">Yang diminta bot dari tiap calon pelanggan, satu baris per data.</p></div>
+            <div class="cb">
+              <p class="help" style="margin-bottom:8px" data-en="When all the data is filled in, the bot sends a summary to sales. The row order here is also the order in the summary and in the CSV download.">Setelah semua data terisi, bot mengirim ringkasannya ke sales. Urutan baris di sini juga menjadi urutan di ringkasan dan di unduhan CSV.</p>
+              <div class="scroll"><table class="grid" id="fields"></table></div>
+            </div>
+            <div class="cardfoot"><button class="btn ghost" id="addField" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add row">Tambah baris</span></button><span data-en="“Key” is the column name in the system, written in lowercase with no spaces. Tick “Name” on the row that holds the customer's name.">“Kunci” adalah nama kolom di sistem, ditulis dengan huruf kecil tanpa spasi. Centang “Nama” di baris yang berisi nama pelanggan.</span></div>
           </div>
         </div>
-        <details class="fold" id="lessons" data-remember data-toc>
-          <summary><span data-en="Rules and lessons">Aturan dan pelajaran</span></summary>
-          <div class="fold-body">
-            <p class="help" style="margin-bottom:12px" data-en="One rule per row, the way you would brief a new admin. A rule can be about tone (what to avoid, an example sentence), about what to do right away without asking, or about what a customer message means and what the bot must do then. Add an example when you have one; rules with an example also apply to similar messages. “Teach the bot” in Incoming questions adds a row here with the real conversation as its example. The bot reads all rows on every reply. Use “Try chat” to see the result.">Satu aturan per baris, seperti memberi arahan ke admin baru. Aturan bisa soal nada (hal yang harus dihindari, contoh kalimat), soal hal yang langsung dikerjakan tanpa bertanya, atau soal arti satu jenis pesan pelanggan dan yang harus dilakukan bot. Tambahkan contoh kalau ada; aturan yang punya contoh juga diterapkan pada pesan yang mirip. “Ajari bot” di Pertanyaan masuk menambahkan baris di sini dengan percakapan nyatanya sebagai contoh. Bot membaca semua baris di tiap balasan. Pakai “Coba chat” untuk melihat hasilnya.</p>
-            <div class="scroll"><table class="grid" id="lessonTable"></table></div>
-            <p class="cb-acts fold-acts"><button class="btn ghost" id="addLesson" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add rule">Tambah aturan</span></button></p>
-          </div>
-        </details>
-        <details class="fold" id="voice" data-remember data-toc>
-          <summary><span data-en="Writing style and fixed sentences">Gaya tulisan dan kalimat tetap</span></summary>
-          <div class="fold-body">
-            <div class="row">
-              <label class="f"><span data-en="Emoji">Emoji</span><select data-key="emojiMode"><option value="off" data-en="Never">Tidak pernah</option><option value="some" data-en="Sometimes (default)">Kadang (bawaan)</option><option value="often" data-en="Often">Sering</option></select><small data-en="Sometimes: at most one emoji at the end of a sentence, and none when the two previous bot replies both had one. Often: at most one in every reply.">Kadang: paling banyak satu emoji di akhir kalimat, dan tidak ada kalau dua balasan bot sebelumnya sama-sama beremoji. Sering: paling banyak satu di tiap balasan.</small></label>
-              <label class="f"><span data-en="Allowed emoji">Emoji yang boleh</span><input type="text" data-key="emojiSet"><small data-en="Separated by spaces, up to 6. The first one is used in fixed follow-up sentences.">Dipisah spasi, paling banyak 6. Yang pertama dipakai di kalimat follow-up tetap.</small></label>
-            </div>
-            <div class="row">
-              <label class="f"><span data-en="Reply length: lines">Panjang balasan: baris</span><input type="number" min="3" max="40" data-key="replyLines"><small data-en="About how many short lines a reply may have (3 to 40).">Kira-kira berapa baris pendek dalam satu balasan (3 sampai 40).</small></label>
-              <label class="f"><span data-en="Words per line">Kata per baris</span><input type="number" min="5" max="40" data-key="replyWords"><small data-en="About how many words per line (5 to 40).">Kira-kira berapa kata per baris (5 sampai 40).</small></label>
-            </div>
-            <div class="sub" data-en="Fixed sentences">Kalimat tetap</div>
-            <p class="help" style="margin-bottom:8px" data-en="Sentences the bot sends without the LLM. Leave a box empty to use the default sentence (shown in grey). Placeholders: {sapaan} the honorific, {nama} the customer's name, {merek} the business name, {data} the data asked for, {jenis} the kind of attachment.">Kalimat yang dikirim bot tanpa LLM. Kosongkan kotaknya untuk memakai kalimat bawaan (tampil abu-abu). Penanda: {sapaan} sapaan, {nama} nama pelanggan, {merek} nama bisnis, {data} data yang diminta, {jenis} jenis kiriman.</p>
-            <div id="fixedTexts"></div>
-          </div>
-        </details>
-        <details class="fold" id="handoff" data-remember data-toc>
-          <summary><span data-en="What a human must answer">Yang harus dijawab manusia</span></summary>
-          <div class="fold-body">
-            <p class="help" style="margin-bottom:12px" data-en="For these topics, the bot answers “our team will get back to you” and then notifies sales.">Untuk topik ini, bot menjawab “tim kami yang akan menginfokan” lalu mengabari sales.</p>
-            <label class="f"><span data-en="Topics">Topik</span><input type="text" data-key="handoffTopics"></label>
-            <div class="row">
-              <label class="f"><span data-en="Label in the notification">Sebutan di notifikasi</span><input type="text" data-key="handoffLabel"></label>
-              <label class="check check-cell"><input type="checkbox" data-key="forbidPrices"><span class="ck"><span class="t" data-en="The bot may only quote prices written in the product list">Bot hanya boleh menyebut harga yang tertulis di daftar produk</span><small class="help" data-en="Replies that mention any other amount are not sent. Amounts you write in the notes or the recommendation guide (for example a survey fee) are also allowed.">Balasan yang menyebut nominal lain tidak dikirim. Nominal yang Anda tulis di catatan atau panduan rekomendasi (misalnya biaya survei) juga boleh.</small></span></label>
+        <div class="tabpane" data-pane="jawaban" hidden>
+          <div class="card" id="questions-asked">
+            <div class="ch"><h2 data-en="Questions the bot asks">Yang ditanyakan bot</h2><p class="help" data-en="What the bot needs to know before it recommends a product.">Yang perlu diketahui bot sebelum menyarankan produk.</p></div>
+            <div class="cb">
+              <p class="help" style="margin-bottom:8px" data-en="Before it recommends a product, the bot asks these questions. It only asks the ones that the customer has not answered yet, at most two per message, in its own words. Write them in the bot's language.">Sebelum menyarankan produk, bot menanyakan hal-hal ini. Bot hanya menanyakan yang belum dijawab pelanggan, paling banyak dua per pesan, dengan kalimatnya sendiri.</p>
+              <div class="scroll"><table class="grid" id="questionTable"></table></div>
+              <p class="cb-acts"><button class="btn ghost" id="addQuestion" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add question">Tambah pertanyaan</span></button></p>
             </div>
           </div>
-        </details>
+          <div class="card" id="advice">
+            <div class="ch"><h2 data-en="How the bot analyses and recommends">Cara bot menganalisis dan menyarankan</h2><p class="help" data-en="The formula, the reference numbers, and which product fits which situation.">Rumus, angka acuan, dan produk mana untuk keadaan apa.</p></div>
+            <div class="cb">
+              <p class="help" style="margin-bottom:8px" data-en="Write it the way you would teach a new employee: the formula, the reference numbers, and which product fits which situation.">Tulis seperti Anda mengajari karyawan baru: rumusnya, angka acuannya, dan produk mana untuk keadaan apa.</p>
+              <textarea rows="18" data-key="advice"></textarea>
+            </div>
+          </div>
+          <div class="card" id="handoff">
+            <div class="ch"><h2 data-en="What a human must answer">Yang harus dijawab manusia</h2><p class="help" data-en="Topics the bot does not answer itself.">Topik yang tidak dijawab bot sendiri.</p></div>
+            <div class="cb">
+              <p class="help" style="margin-bottom:12px" data-en="For these topics the bot answers like an admin who checks it personally (“saya cek dulu, nanti saya infokan”), then notifies sales.">Untuk topik ini, bot menjawab seperti admin yang mengecek sendiri (“saya cek dulu, nanti saya infokan”), lalu mengabari sales.</p>
+              <label class="f"><span data-en="Topics">Topik</span><input type="text" data-key="handoffTopics"></label>
+              <div class="row">
+                <label class="f"><span data-en="Label in the notification">Sebutan di notifikasi</span><input type="text" data-key="handoffLabel"></label>
+                <label class="check check-cell"><input type="checkbox" data-key="forbidPrices"><span class="ck"><span class="t" data-en="The bot may only quote prices written in the product list">Bot hanya boleh menyebut harga yang tertulis di daftar produk</span><small class="help" data-en="Replies that mention any other amount are not sent. Amounts you write in the notes or the recommendation guide (for example a survey fee) are also allowed.">Balasan yang menyebut nominal lain tidak dikirim. Nominal yang Anda tulis di catatan atau panduan rekomendasi (misalnya biaya survei) juga boleh.</small></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tabpane" data-pane="gaya" hidden>
+          <div class="card" id="lessons">
+            <div class="ch"><h2 data-en="Rules and lessons">Aturan dan pelajaran</h2><p class="help" data-en="How this business wants the bot to reply, and what the bot learned from real conversations.">Cara bisnis ini ingin bot membalas, dan yang dipelajari bot dari percakapan nyata.</p></div>
+            <div class="cb">
+              <p class="help" style="margin-bottom:12px" data-en="One rule per row, the way you would brief a new admin. A rule can be about tone (what to avoid, an example sentence), about what to do right away without asking, or about what a customer message means and what the bot must do then. Add an example when you have one; rules with an example also apply to similar messages. “Teach the bot” in Incoming questions adds a row here with the real conversation as its example. The bot reads all rows on every reply. Use “Try chat” to see the result.">Satu aturan per baris, seperti memberi arahan ke admin baru. Aturan bisa soal nada (hal yang harus dihindari, contoh kalimat), soal hal yang langsung dikerjakan tanpa bertanya, atau soal arti satu jenis pesan pelanggan dan yang harus dilakukan bot. Tambahkan contoh kalau ada; aturan yang punya contoh juga diterapkan pada pesan yang mirip. “Ajari bot” di Pertanyaan masuk menambahkan baris di sini dengan percakapan nyatanya sebagai contoh. Bot membaca semua baris di tiap balasan. Pakai “Coba chat” untuk melihat hasilnya.</p>
+              <div class="scroll"><table class="grid" id="lessonTable"></table></div>
+              <p class="cb-acts"><button class="btn ghost" id="addLesson" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Add rule">Tambah aturan</span></button></p>
+            </div>
+          </div>
+          <div class="card" id="style">
+            <div class="ch"><h2 data-en="Emoji and reply length">Emoji dan panjang balasan</h2></div>
+            <div class="cb">
+              <div class="row">
+                <label class="f"><span data-en="Emoji">Emoji</span><select data-key="emojiMode"><option value="off" data-en="Never">Tidak pernah</option><option value="some" data-en="Sometimes (default)">Kadang (bawaan)</option><option value="often" data-en="Often">Sering</option></select><small data-en="Sometimes: at most one emoji at the end of a sentence, and none when the two previous bot replies both had one. Often: at most one in every reply.">Kadang: paling banyak satu emoji di akhir kalimat, dan tidak ada kalau dua balasan bot sebelumnya sama-sama beremoji. Sering: paling banyak satu di tiap balasan.</small></label>
+                <label class="f"><span data-en="Allowed emoji">Emoji yang boleh</span><input type="text" data-key="emojiSet"><small data-en="Separated by spaces, up to 6. The first one is used in fixed follow-up sentences.">Dipisah spasi, paling banyak 6. Yang pertama dipakai di kalimat follow-up tetap.</small></label>
+              </div>
+              <div class="row">
+                <label class="f"><span data-en="Reply length: lines">Panjang balasan: baris</span><input type="number" min="3" max="40" data-key="replyLines"><small data-en="About how many short lines a reply may have (3 to 40).">Kira-kira berapa baris pendek dalam satu balasan (3 sampai 40).</small></label>
+                <label class="f"><span data-en="Words per line">Kata per baris</span><input type="number" min="5" max="40" data-key="replyWords"><small data-en="About how many words per line (5 to 40).">Kira-kira berapa kata per baris (5 sampai 40).</small></label>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="fixed">
+            <div class="ch"><h2 data-en="Fixed sentences">Kalimat tetap</h2><p class="help" data-en="Sentences the bot sends without the LLM.">Kalimat yang dikirim bot tanpa LLM.</p></div>
+            <div class="cb">
+              <p class="help" style="margin-bottom:8px" data-en="Leave a box empty to use the default sentence (shown in grey). Placeholders: {sapaan} the honorific, {nama} the customer's name, {merek} the business name, {data} the data asked for, {jenis} the kind of attachment.">Kosongkan kotaknya untuk memakai kalimat bawaan (tampil abu-abu). Penanda: {sapaan} sapaan, {nama} nama pelanggan, {merek} nama bisnis, {data} data yang diminta, {jenis} jenis kiriman.</p>
+              <div id="fixedTexts"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- ================= Pengetahuan: Produk ================= -->
