@@ -1731,10 +1731,10 @@ const tests: [string, () => Promise<void>][] = [
     biz.emojiMode = 'some';
     biz.emojiSet = '👍 🙂';
     assert.match(systemPrompt(), /hanya dari daftar ini: 👍 🙂\./);
-    assert.ok(!/untuk terima kasih, maaf/.test(systemPrompt()), 'petunjuk 🙏🏻/☺️ hanya kalau keduanya dipakai');
+    assert.ok(!/Emoji utamamu/.test(systemPrompt()), 'petunjuk 🙏🏻/☺️ hanya kalau keduanya dipakai');
     assert.equal(followupEmoji('Halo Pak, jadi yang mana?'), 'Halo Pak, jadi yang mana? 👍', 'emoji pertama dari daftar');
     biz.emojiSet = '🙏🏻 ☺️';
-    assert.match(systemPrompt(), /hanya dari daftar ini: 🙏🏻 ☺️\. 🙏🏻 untuk terima kasih/);
+    assert.match(systemPrompt(), /hanya dari daftar ini: 🙏🏻 ☺️\. Emoji utamamu ☺️/);
     // Panjang balasan dari profil.
     biz.replyLines = 6;
     biz.replyWords = 12;
