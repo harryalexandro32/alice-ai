@@ -87,7 +87,8 @@ export function systemPrompt(extraLessons: readonly Lesson[] = []): string {
   const sells = biz.products.some((p) => marketsOf(p).length);
   // Kebijakan emoji dari profil (Cara bot bicara): pacenya juga dijaga kode (paceEmoji).
   const emojis = allowedEmoji();
-  const hint = emojis.includes(PRAY) && emojis.includes(SMILE) ? ` ${PRAY} untuk terima kasih, maaf, atau minta tolong; ${SMILE} untuk nada ramah.` : '';
+  // Tanpa petunjuk ini model hampir selalu memilih 🙏🏻, karena hampir tiap balasan berisi terima kasih atau permintaan.
+  const hint = emojis.includes(PRAY) && emojis.includes(SMILE) ? ` Emoji utamamu ${SMILE}, untuk kalimat ramah apa pun; ${PRAY} hanya untuk terima kasih atau permintaan maaf.` : '';
   const emojiRule =
     emojiMode() === 'off'
       ? '- Jangan memakai emoji sama sekali.'
