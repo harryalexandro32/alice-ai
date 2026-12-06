@@ -86,6 +86,7 @@ export interface Transport {
    */
   canMessageSelf: boolean;
   /** Dengarkan perubahan keadaan sambungan (langsung dipanggil sekali dengan keadaan sekarang). */
+  /** Pasang pendengar keadaan sambungan (boleh lebih dari satu). */
   onState?(cb: (s: TransportState) => void): void;
   /** Minta kode pairing untuk menautkan nomor ini (hanya angka) tanpa memindai QR. */
   requestPairingCode?(number: string): Promise<string>;

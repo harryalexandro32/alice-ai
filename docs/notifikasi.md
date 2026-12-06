@@ -10,6 +10,7 @@ dan jenis kabar mana ke siapa. Perubahan berlaku tanpa menyalakan ulang bot.
 |---|---|---|
 | Lead baru | data pelanggan lengkap | staf |
 | Pelanggan butuh staf | bot tidak bisa menjawab, pelanggan minta orang, kirim suara/dokumen, foto yang gagal dianalisis | staf |
+| WhatsApp terputus | bot tidak tersambung lebih dari 5 menit; dikirim setelah tersambung lagi, dengan lama putusnya (saat putus hanya tampil di dashboard) | staf |
 | LLM bermasalah | tiga panggilan beruntun gagal, atau jatah harian habis | pemilik |
 
 Tiap jenis bisa diarahkan ke **pemilik**, **staf**, **keduanya**, atau **tidak dikirim**. Kalau
@@ -21,7 +22,6 @@ Lanjutan → Riwayat warning):
 
 | Jenis | Kapan |
 |---|---|
-| WhatsApp terputus | sesi dicabut dari HP / direbut sesi lain |
 | Kiriman dijeda | pengaman nomor atau antiban menahan kiriman |
 | Balasan dari dashboard gagal terkirim | balasan yang diketik di halaman percakapan gagal terkirim 5 kali |
 | Bot berhenti | proses bot mati (dicatat pengawas) |

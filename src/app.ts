@@ -21,6 +21,7 @@ import { sendPaced, type TypingHooks } from './pace';
 import { waTargets } from './notify';
 import { handleHumanReply, handleInbound, runDeferredTurn, setBeforeTurn, setSender } from './flow';
 import { startHeartbeat, transportConnected } from './heartbeat';
+import { watchOutage } from './outage';
 import { runFollowups } from './followup';
 import { deliverOutbox, QUICK_KINDS, setReplySender, setSalesNotifier, setTestSender, type SalesNotifier } from './sinks/outbox';
 import { raiseAlert, setAlertWhatsApp } from './alerts';
@@ -249,13 +250,15 @@ export async function startApp(raw: Transport): Promise<void> {
   );
 
   // Warning untuk pemilik. Yang soal WhatsApp-nya sendiri tidak dikirim
-  // lewat WhatsApp: saat itu jalurnya justru sedang bermasalah.
+  // lewat WhatsApp: saat itu jalurnya justru sedang bermasalah. Begitu
+  // tersambung lagi, lama putusnya dikabarkan lewat WhatsApp (outage.ts).
   setAlertWhatsApp(makeWaSender(transport));
+  transport.onState?.((s) => void watchOutage(s).catch((e) => console.error(`[wa] catatan gangguan gagal: ${e instanceof Error ? e.message : e}`)));
   setLlmProblemListener((text) => void raiseAlert('llm', text));
   setGuardListener((text) => void raiseAlert('kiriman-dijeda', text, { whatsapp: false }));
   if (transport.name === 'baileys') {
     const { setFatalListener } = await import('./transport/baileys');
-    setFatalListener((text) => void raiseAlert('wa-putus', text, { whatsapp: false }));
+    setFatalListener((text) => void raiseAlert('wa-putus', text, { key: 'putus', whatsapp: false }));
   }
 
   // Laporan berkala untuk dashboard (keadaan WhatsApp, QR, kode pairing), dan

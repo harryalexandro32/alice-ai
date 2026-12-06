@@ -816,7 +816,7 @@ export function createAdminHandler(store: AdminStore) {
     if (path === '/notify/test' && method === 'POST') {
       const phones = [...new Set(biz.recipients.map((r) => r.phone).filter(Boolean))];
       if (!phones.length) return json(400, { error: 'Belum ada penerima. Tambahkan penerima, simpan, lalu kirim tes lagi.' });
-      const KINDS = [['lead', 'lead baru'], ['butuh-staf', 'pelanggan butuh staf'], ['llm', 'LLM bermasalah'], ['resi', 'saldo atau batas cek resi'], ['marketplace', 'tautan toko Tokopedia & Shop']] as const;
+      const KINDS = [['lead', 'lead baru'], ['butuh-staf', 'pelanggan butuh staf'], ['wa-putus', 'WhatsApp terputus (setelah tersambung lagi)'], ['llm', 'LLM bermasalah'], ['resi', 'saldo atau batas cek resi'], ['marketplace', 'tautan toko Tokopedia & Shop']] as const;
       const at = Date.now();
       const ids: number[] = [];
       for (const phone of phones) {

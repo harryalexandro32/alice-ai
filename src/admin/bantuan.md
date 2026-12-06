@@ -173,8 +173,9 @@ Alamat: `/gfan/settings/notifications`.
 - **Penerima**: pemilik dan staf yang dikabari bot lewat WhatsApp. Tiap baris: nama, peran (Pemilik atau Staf), nomor WhatsApp (0812…, atau `self` untuk nomor bot sendiri). Maksimal 20 penerima. **Tambah penerima** menambah baris. Simpan lewat Simpan dan terapkan.
 - Nomor penerima tidak pernah dianggap pelanggan. Jangan daftarkan nomor yang dipakai untuk mencoba bot sebagai pelanggan.
 - **Kirim pesan tes**: mengirim pesan tes dari nomor bot ke tiap penerima yang sudah tersimpan.
-- **Notifikasi mana untuk siapa**: tiap jenis notifikasi (Lead baru, Pelanggan butuh staf, LLM bermasalah, Cek resi) bisa diarahkan ke pemilik, staf, keduanya, atau tidak dikirim. Bawaan: lead baru dan pelanggan butuh staf ke staf, LLM dan cek resi ke pemilik. Kalau tidak ada penerima dengan peran itu, semua penerima mendapatkannya.
-- Notifikasi soal WhatsApp itu sendiri (terputus, kiriman dijeda, balasan dashboard gagal) dan bot berhenti tidak bisa lewat WhatsApp. Itu hanya tampil di Beranda (Perlu perhatian) dan di Pengaturan › Lanjutan › Riwayat warning.
+- **Notifikasi mana untuk siapa**: tiap jenis notifikasi (Lead baru, Pelanggan butuh staf, WhatsApp terputus, LLM bermasalah, Cek resi, Tokopedia & Shop) bisa diarahkan ke pemilik, staf, keduanya, atau tidak dikirim. Bawaan: lead baru, pelanggan butuh staf, dan WhatsApp terputus ke staf; LLM, cek resi, dan Tokopedia & Shop ke pemilik. Kalau tidak ada penerima dengan peran itu, semua penerima mendapatkannya.
+- **WhatsApp terputus**: kalau bot tidak tersambung lebih dari 5 menit, warning tampil di Beranda (Perlu perhatian). Saat itu bot tidak bisa mengirim apa pun. Begitu tersambung lagi, bot mengirim kabar ke penerima rute ini dengan lama putusnya (misalnya "terputus 2 jam 25 menit, 10:25 sampai 12:50"), supaya staf memeriksa pelanggan yang chat di rentang itu. Putus-sambung singkat (hitungan detik) tidak dikabarkan.
+- Kiriman dijeda, balasan dashboard gagal, dan bot berhenti tidak bisa lewat WhatsApp. Itu hanya tampil di Beranda (Perlu perhatian) dan di Pengaturan › Lanjutan › Riwayat warning.
 
 ## Pengaturan › Tokopedia & Shop
 

@@ -491,7 +491,7 @@ const PNG = Buffer.from(
       assert.deepEqual(sentTests.map(([p]) => p), ['+6281100000001', 'self']);
       assert.match(sentTests[0]![1], /^🔔 \*Tes notifikasi\* \| GFAN Indonesia\nIni pesan tes dari dashboard\. Kalau pesan ini sampai, nomor ini akan menerima kabar: lead baru, tautan toko Tokopedia & Shop\.$/,
         'pemilik: lead (rutenya keduanya) dan tautan toko; butuh staf ke staf');
-      assert.match(sentTests[1]![1], /menerima kabar: lead baru, pelanggan butuh staf, saldo atau batas cek resi\.$/, 'staf; LLM "tidak dikirim" tidak disebut');
+      assert.match(sentTests[1]![1], /menerima kabar: lead baru, pelanggan butuh staf, WhatsApp terputus \(setelah tersambung lagi\), saldo atau batas cek resi\.$/, 'staf (termasuk WhatsApp terputus, bawaan staf); LLM "tidak dikirim" tidak disebut');
       const st = await call(`/api/gfan/notify/test?ids=${tq.body.ids.join(',')}`);
       assert.deepEqual(st.body.items.map((x: { done: boolean }) => x.done), [true, true]);
       // Gagal terus: baris ditutup sesudah MAX_REPLY_ATTEMPTS percobaan, tapi tidak tampil sebagai terkirim.

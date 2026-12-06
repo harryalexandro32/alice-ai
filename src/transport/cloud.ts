@@ -261,10 +261,10 @@ async function uploadImage(path: string): Promise<string> {
 }
 
 let current: TransportState = { state: 'starting' };
-let stateListener: ((s: TransportState) => void) | null = null;
+const stateListeners: ((s: TransportState) => void)[] = [];
 function setState(s: TransportState): void {
   current = s;
-  stateListener?.(s);
+  for (const fn of stateListeners) fn(s);
 }
 
 export function cloudPort(): number | null {
@@ -311,7 +311,7 @@ export const cloudTransport: Transport = {
   },
 
   onState(cb) {
-    stateListener = cb;
+    stateListeners.push(cb);
     cb(current);
   },
 

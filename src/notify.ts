@@ -4,7 +4,8 @@
  * Penerima (pemilik dan staf, masing-masing dengan nomor WhatsApp) serta rute
  * tiap jenis kabar diatur pemilik di dashboard (Pengaturan > Notifikasi).
  * Kabar keluar hanya lewat WhatsApp; kabar yang tidak bisa lewat WhatsApp
- * (WhatsApp-nya sendiri bermasalah, bot berhenti) hanya tampil di dashboard.
+ * (kiriman dijeda, balasan dashboard gagal, bot berhenti) hanya tampil di
+ * dashboard. "WhatsApp terputus" dikirim setelah tersambung lagi (outage.ts).
  */
 
 import { biz } from './business';
@@ -12,11 +13,11 @@ import type { NotifyKind, Recipient, Route } from './business/types';
 
 export const NOTIFY_KINDS: readonly NotifyKind[] = ['lead', 'butuh-staf', 'wa-putus', 'kiriman-dijeda', 'kiriman-gagal', 'llm', 'bot-mati', 'resi', 'marketplace'];
 
-/** Rute bawaan: urusan pelanggan ke staf, urusan sistem ke pemilik. */
+/** Rute bawaan: urusan pelanggan ke staf (termasuk WhatsApp putus, karena pelanggan di rentang itu tidak dibalas), urusan sistem ke pemilik. */
 export const DEFAULT_ROUTES: Record<NotifyKind, Route> = {
   lead: 'staff',
   'butuh-staf': 'staff',
-  'wa-putus': 'owner',
+  'wa-putus': 'staff',
   'kiriman-dijeda': 'owner',
   'kiriman-gagal': 'owner',
   llm: 'owner',

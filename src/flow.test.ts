@@ -20,6 +20,7 @@ import { plausibleName } from './names';
 import { followupDueAt, runFollowups, setFollowupWriter } from './followup';
 import { deliverOutbox, MAX_REPLY_ATTEMPTS, QUICK_KINDS, setReplySender, setSalesNotifier, setTestSender, type ReplyPayload } from './sinks/outbox';
 import { ALERT_TITLES, raiseAlert } from './alerts';
+import { outageTick, resetOutage, watchOutage } from './outage';
 import { clearDb, openDb } from './db';
 import { ensureProject } from './db/seed';
 import { setDefaultProject } from './project';
@@ -1808,6 +1809,75 @@ const tests: [string, () => Promise<void>][] = [
     await updateContact(A, { last_out_text: nonText().replace(PRAY, '🙏') });
     await say(null);
     assert.equal(sent.length, 6, 'pemberitahuan lama tidak diulang');
+  }],
+
+  ['WhatsApp putus lebih dari 5 menit: catatan dashboard saat putus, kabar ke staf setelah tersambung lagi', async () => {
+    const OWNER = '+6281299990077';
+    const STAFF = '+6281299990078';
+    biz.recipients = [{ name: 'Pemilik', role: 'owner', phone: OWNER }, { name: 'Rina', role: 'staff', phone: STAFF }];
+    const waPutus = async () => (await recentAlerts(20)).filter((a) => a.kind === 'wa-putus');
+    const wib = (h: number) => Date.UTC(2026, 11, 6, h - 7);
+    resetOutage();
+    try {
+      // Sambung ulang biasa (hitungan detik): bukan gangguan, tidak ada catatan.
+      await watchOutage({ state: 'connected', selfPhone: '+6281255550000' });
+      await watchOutage({ state: 'disconnected', detail: 'Terputus (428), menyambung lagi' });
+      advance(10_000);
+      await outageTick();
+      await watchOutage({ state: 'connected', selfPhone: '+6281255550000' });
+      assert.equal((await waPutus()).length, 0);
+      assert.equal((await outboxPending(20, ['alert'])).length, 0);
+
+      // Gangguan: 405 berulang, 2 jam 25 menit (10:25 sampai 12:50).
+      setNow(wib(10) + 25 * MINUTE);
+      await watchOutage({ state: 'disconnected', detail: 'Terputus (405), menyambung lagi' });
+      await watchOutage({ state: 'starting', detail: 'Sesi lama diputus; QR baru sedang disiapkan' });
+      advance(4 * MINUTE);
+      await outageTick();
+      assert.equal((await waPutus()).length, 0, 'belum 5 menit');
+      advance(MINUTE);
+      await outageTick();
+      await outageTick();
+      let rows = await waPutus();
+      assert.equal(rows.length, 1, 'satu catatan per gangguan');
+      assert.equal(rows[0]?.key, 'putus');
+      assert.match(rows[0]?.text ?? '', /terputus sejak 10:25 dan belum tersambung lagi \(Sesi lama diputus/);
+      assert.equal((await outboxPending(20, ['alert'])).length, 0, 'saat putus: dashboard saja, tidak lewat WhatsApp');
+
+      advance(2 * HOUR + 20 * MINUTE);
+      await watchOutage({ state: 'connected', selfPhone: '+6281255550000' });
+      rows = await waPutus();
+      assert.equal(rows.length, 2);
+      assert.equal(rows[0]?.key, 'pulih');
+      const out = await outboxPending(20, ['alert']);
+      assert.deepEqual(out.map((r) => (r.payload as { phone: string }).phone), [STAFF], 'rute bawaan wa-putus: staf');
+      const text = (out[0]?.payload as { text: string }).text;
+      assert.ok(text.startsWith(`⚠️ ${ALERT_TITLES['wa-putus']} | ${biz.brand}\n`));
+      assert.match(text, /terputus 2 jam 25 menit \(10:25 sampai 12:50\)/);
+      assert.match(text, /tidak dibalas bot/);
+
+      // Proses dinyalakan ulang di tengah gangguan: awal gangguan diambil dari catatan dashboard proses sebelumnya.
+      advance(2 * HOUR);
+      await watchOutage({ state: 'disconnected', detail: 'Terputus (405), menyambung lagi' });
+      advance(6 * MINUTE);
+      await outageTick(); // 14:56: dicatat (awal gangguan diperkirakan 14:51)
+      resetOutage(); // "proses baru"
+      advance(HOUR);
+      await watchOutage({ state: 'starting' });
+      advance(20_000);
+      await watchOutage({ state: 'connected', selfPhone: '+6281255550000' });
+      const last = (await waPutus())[0];
+      assert.equal(last?.key, 'pulih');
+      assert.match(last?.text ?? '', /terputus sekitar 1 jam 5 menit \(14:51 sampai 15:56\)/);
+      // Tidak ada catatan putus yang belum "pulih": sambungan setelah mulai proses bukan gangguan.
+      resetOutage();
+      await watchOutage({ state: 'starting' });
+      advance(20_000);
+      await watchOutage({ state: 'connected', selfPhone: '+6281255550000' });
+      assert.equal((await waPutus()).length, 4, 'tidak ada kabar baru');
+    } finally {
+      resetOutage();
+    }
   }],
 
   ['sapaan dengan emoji tetap sapaan kosong; follow-up LLM ditutup emoji', async () => {

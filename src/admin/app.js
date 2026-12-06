@@ -333,10 +333,12 @@ $('fuMode').addEventListener('keydown', (e) => {
 });
 
 // ---------- penerima notifikasi & rute ----------
-// Hanya kabar yang bisa lewat WhatsApp. Kabar soal WhatsApp-nya sendiri dan bot berhenti hanya tampil di dashboard.
+// Hanya kabar yang bisa lewat WhatsApp. Kiriman dijeda, balasan dashboard gagal, dan bot berhenti hanya tampil di dashboard.
+// "WhatsApp terputus" dikirim setelah tersambung lagi, karena saat putus bot tidak bisa mengirim.
 const NOTIFY = [
   ['lead', () => T('Lead baru (data pelanggan lengkap)', 'New lead (customer data complete)'), 'staff'],
   ['butuh-staf', () => T('Pelanggan butuh staf (bot tidak bisa menjawab, pelanggan minta bicara dengan orang, atau mengirim suara atau dokumen)', 'Customer needs staff (the bot cannot answer, the customer asks to talk to a person, or sends a voice note or a document)'), 'staff'],
+  ['wa-putus', () => T('WhatsApp terputus lebih dari 5 menit (dikirim setelah tersambung lagi, dengan lama putusnya)', 'WhatsApp disconnected for more than 5 minutes (sent after it reconnects, with the outage length)'), 'staff'],
   ['llm', () => T('LLM bermasalah atau jatah hariannya habis', 'LLM has a problem or its daily limit is used up'), 'owner'],
   ['resi', () => T('Cek resi: saldo Binderbyte menipis atau batas harian tercapai', 'Tracking number check: the Binderbyte balance is low or the daily limit is reached'), 'owner'],
   ['marketplace', () => T('Tokopedia & Shop: tautan toko putus atau akan berakhir', 'Tokopedia & Shop: the store link is broken or expires soon'), 'owner'],
