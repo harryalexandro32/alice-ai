@@ -4,15 +4,16 @@
  *
  *   - bot tidak bisa menjawab pelanggan dan butuh staf (kurang pengetahuan,
  *     pelanggan minta orang, pelanggan mengirim sesuatu yang tidak terbaca);
- *   - WhatsApp terputus permanen, kiriman dijeda pengaman, balasan dari
- *     dashboard yang gagal terkirim, LLM bermasalah, saldo Binderbyte menipis
- *     atau batas cek resi harian tercapai, tautan toko Tokopedia & Shop
+ *   - WhatsApp terputus lebih dari 5 menit, kiriman dijeda pengaman, balasan
+ *     dari dashboard yang gagal terkirim, LLM bermasalah, saldo Binderbyte
+ *     menipis atau batas cek resi harian tercapai, tautan toko Tokopedia & Shop
  *     putus atau akan berakhir.
  *
  * Tiap warning dicatat (tampil di dashboard: Beranda dan Pengaturan > Lanjutan)
  * dan dikirim lewat WhatsApp ke penerima yang diatur di dashboard (lihat
- * notify.ts), kecuali warning soal WhatsApp-nya sendiri: itu hanya tampil
- * di dashboard.
+ * notify.ts), kecuali warning soal WhatsApp-nya sendiri: saat putus itu hanya
+ * tampil di dashboard, dan begitu tersambung lagi lama putusnya dikabarkan
+ * lewat WhatsApp (outage.ts).
  *
  * Proses bot mengirimnya langsung. Proses lain (dashboard: putaran toko,
  * webhook Tokopedia & Shop, cek resi dari dashboard) tidak punya WhatsApp:
@@ -45,7 +46,7 @@ export const ALERT_TITLES: Record<NotifyKind, string> = {
 /** Warning sejenis tidak diulang lebih sering dari ini. */
 const QUIET: Record<AlertKind, number> = {
   'butuh-staf': 30 * MINUTE,
-  'wa-putus': 6 * HOUR,
+  'wa-putus': HOUR,
   'kiriman-dijeda': HOUR,
   'kiriman-gagal': 10 * MINUTE,
   llm: 6 * HOUR,

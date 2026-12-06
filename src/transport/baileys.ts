@@ -66,10 +66,10 @@ let creds: { registered?: boolean } | null = null;
 let pairing = false;
 
 let current: TransportState = { state: 'starting' };
-let stateListener: ((s: TransportState) => void) | null = null;
+const stateListeners: ((s: TransportState) => void)[] = [];
 function setState(s: TransportState): void {
   current = s;
-  stateListener?.(s);
+  for (const fn of stateListeners) fn(s);
 }
 
 /** Id pesan yang dikirim bot sendiri, buat membedakannya dari balasan manusia. */
@@ -449,7 +449,7 @@ export const baileysTransport: Transport = {
     await connect();
   },
   onState(cb) {
-    stateListener = cb;
+    stateListeners.push(cb);
     cb(current);
   },
   async requestPairingCode(number) {
